@@ -9,6 +9,11 @@
   "applicationBuilds": [
     {
       "version": "0.0.3",
+      "build": "612041614",
+      "offerIncluded": true
+    },
+    {
+      "version": "0.0.3",
       "build": "612041443",
       "offerIncluded": true
     },
@@ -127,12 +132,21 @@
   },
   "checksums": {
     "filename": "SHA256SUMS.txt",
-    "href": "https://github.com/sxxw-site/sxxw.github.io/releases/download/harbor-testflight-0.0.3-612041443/SHA256SUMS.txt"
+    "href": "https://github.com/sxxw-site/sxxw.github.io/releases/download/harbor-testflight-0.0.3-612041614/SHA256SUMS.txt"
   },
   "relink": {
     "route": "LGPL-2.1-section-6a",
     "verified": true,
     "artifacts": [
+      {
+        "platform": "ios",
+        "version": "0.0.3",
+        "build": "612041614",
+        "filename": "Harbor-0.0.3-612041614-ios-relink-kit.tar.gz",
+        "bytes": 6520523,
+        "sha256": "da2ccfbc13a5f4599274facaf0703105660a65c1b5088fde0067551875bf1e6d",
+        "href": "https://github.com/sxxw-site/sxxw.github.io/releases/download/harbor-testflight-0.0.3-612041614/Harbor-0.0.3-612041614-ios-relink-kit.tar.gz"
+      },
       {
         "platform": "ios",
         "version": "0.0.3",
