@@ -87,6 +87,33 @@ test('localized result titles, descriptions and Harbor body languages are preser
   }
 });
 
+test('GPX preview search results declare their actual Chinese or English body language', async () => {
+  for (const language of ['en', 'ar', 'ja', 'zh-hant', 'yue', 'zh-hans']) {
+    const { index } = await context(language);
+    const preview = searchSiteIndex(index, 'GPX TimeTrails').find((item) => item.path === '/apps/timetrails/gpx-preview/');
+    assert.ok(preview, `GPX preview is searchable: ${language}`);
+    assert.equal(preview.contentLanguage, language.startsWith('zh') || language === 'yue' ? 'zh-Hans' : 'en', language);
+  }
+});
+
+test('Arabic search renders the English GPX result with left-to-right text and an explicit language', async () => {
+  const { dict } = await context('ar');
+  const previousWindow = Object.getOwnPropertyDescriptor(globalThis, 'window');
+  const previousDocument = Object.getOwnPropertyDescriptor(globalThis, 'document');
+  try {
+    Object.defineProperty(globalThis, 'window', { configurable: true, value: { location: new URL('https://sxxw.site/ar/search/?q=GPX') } });
+    Object.defineProperty(globalThis, 'document', { configurable: true, value: { documentElement: { dataset: { siteStyle: 'paper', themePreference: 'light' } } } });
+    const html = renderToStaticMarkup(createElement(I18nProvider, { initialLanguage: 'ar', dictionary: dict }, createElement(SearchPage)));
+    assert.ok(html.includes('<div lang="en" dir="ltr"><h3>Track preview (GPX, KML, SQLite) | TimeTrails</h3>'));
+    assert.ok(html.includes('href="/ar/apps/timetrails/gpx-preview/"'), 'The locale entrance remains usable with an accurately labeled fallback result');
+  } finally {
+    for (const [key, descriptor] of [['window', previousWindow], ['document', previousDocument]]) {
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor);
+      else delete globalThis[key];
+    }
+  }
+});
+
 test('blank queries show no results and utility pages remain outside the index', async () => {
   const { index } = await context('en');
   assert.deepEqual(searchSiteIndex(index, ''), []);

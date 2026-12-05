@@ -54,11 +54,12 @@ function TimeTrailsBody({ section }: { section: Section }) {
   const href = (target: string) => localizedSiteHref(language.normalizedCode, target);
   if (section === 'overview') return <>
     <section className="product-section product-feature-section"><div className="product-section-heading"><p className="page-eyebrow">TimeTrails</p><h2>{t('tt.ui.ovTitle')}</h2></div><ul className="product-feature-list">{timetrails.features.map((_, i) => <li key={i}><span className="product-list-number" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><span>{t(`tt.feat.${i}`)}</span></li>)}</ul></section>
+    <GpxPreviewLink />
     <RecordingQuestions />
     <section className="product-section product-privacy-note"><h2>{t('tt.ui.privTitle')}</h2><div><p>{t('tt.ui.privBody')}</p><div className="product-inline-links"><a href={href(`${BASE}privacy/`)}>{t('app.cta.readPrivacy')} <span aria-hidden="true">↗</span></a><a href={href(`${BASE}terms/`)}>{t('app.tab.terms')}</a></div></div></section>
     <ScreenshotGallery /><FeedbackSection />
   </>;
-  if (section === 'getting-started') return <><TimeTrailsGuideContents language={language.normalizedCode} setupLabel={t('tt.ui.guideTitle')} /><section className="product-section product-guide" id={supportsTimeTrailsImportGuide(language.normalizedCode) ? 'route-setup' : undefined}><h2>{t('tt.ui.guideTitle')}</h2><ol className="product-guide-list">{timetrails.guide.map((_, i) => <li key={i}><span className="product-step" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><div><h3>{t(`tt.guide.${i}.t`)}</h3><p>{t(`tt.guide.${i}.b`)}</p></div></li>)}</ol></section><TimeTrailsImportGuide language={language.normalizedCode} /><SupportLink /></>;
+  if (section === 'getting-started') return <><TimeTrailsGuideContents language={language.normalizedCode} setupLabel={t('tt.ui.guideTitle')} /><section className="product-section product-guide" id={supportsTimeTrailsImportGuide(language.normalizedCode) ? 'route-setup' : undefined}><h2>{t('tt.ui.guideTitle')}</h2><ol className="product-guide-list">{timetrails.guide.map((_, i) => <li key={i}><span className="product-step" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><div><h3>{t(`tt.guide.${i}.t`)}</h3><p>{t(`tt.guide.${i}.b`)}</p></div></li>)}</ol></section><TimeTrailsImportGuide language={language.normalizedCode} /><GpxPreviewLink /><SupportLink /></>;
   if (section === 'privacy' || section === 'terms') {
     const document = timetrails[section];
     const contactEmail = 'contactEmail' in document ? document.contactEmail : timetrails.supportEmail;
@@ -115,7 +116,27 @@ function ScreenshotGallery() {
 
 function PageTabs({ active }: { active: Section }) {
   const { t, language } = useI18n();
-  return <nav className="product-navigation" aria-label={appNameFor(t)}>{(['overview', 'getting-started', 'privacy', 'terms', 'support'] as const).map(section => <a key={section} aria-current={active === section ? 'page' : undefined} href={localizedSiteHref(language.normalizedCode, `${BASE}${section === 'overview' ? '' : `${section}/`}`)}>{tabWord(t, section)}</a>)}</nav>;
+  return <nav className="product-navigation" aria-label={appNameFor(t)}>{(['overview', 'getting-started', 'privacy', 'terms', 'support'] as const).map(section => <a key={section} aria-current={active === section ? 'page' : undefined} href={localizedSiteHref(language.normalizedCode, `${BASE}${section === 'overview' ? '' : `${section}/`}`)}>{tabWord(t, section)}</a>)}<a href={gpxPreviewHref(language.normalizedCode)} lang={isChinesePreview(language.normalizedCode) ? 'zh-Hans' : 'en'} hrefLang={isChinesePreview(language.normalizedCode) ? 'zh-Hans' : 'en'}>{isChinesePreview(language.normalizedCode) ? '轨迹文件预览' : 'Track preview'}</a></nav>;
+}
+
+
+function isChinesePreview(language: string) {
+  return language.startsWith('zh') || language === 'yue';
+}
+
+function gpxPreviewHref(language: string) {
+  return localizedSiteHref(isChinesePreview(language) ? 'zh-hans' : 'en', `${BASE}gpx-preview/`);
+}
+
+function GpxPreviewLink() {
+  const { language } = useI18n();
+  const chinese = isChinesePreview(language.normalizedCode);
+  return <section className="product-section product-privacy-note" lang={chinese ? 'zh-Hans' : 'en'} dir="ltr">
+    <h2>{chinese ? '先预览轨迹文件' : 'Preview a track file'}</h2>
+    <div><p>{chinese ? '在浏览器打开 GPX、KML/KMZ、轨迹数据库等文件，查看路线、距离、时间与海拔。文件仅在本机解析。' : 'Open GPX, KML/KMZ, track databases and more to explore routes, distance, time and elevation in your browser. Files are processed locally.'}</p>
+      <div className="product-inline-links"><a href={gpxPreviewHref(language.normalizedCode)} hrefLang={chinese ? 'zh-Hans' : 'en'}>{chinese ? '打开轨迹预览' : 'Open track preview'} <span aria-hidden="true">↗</span></a></div>
+    </div>
+  </section>;
 }
 
 function SupportLink() {

@@ -33,6 +33,13 @@ export function pageMeta(pathname: string, t: T, language = 'zh-hans'): PageMeta
   if (p === '/about/') return { title: `${t('home.nav.about')} | ${t('home.brand.en')}`, description: t('home.about.desc.0') };
   if (p === '/contact/') return { title: `${t('home.nav.contact')} | ${t('home.brand.en')}`, description: t('home.contact.hint') };
 
+  if (p === '/apps/timetrails/gpx-preview/') {
+    const chinese = language.startsWith('zh') || language === 'yue';
+    return chinese
+      ? { title: '轨迹文件预览｜GPX、KML、SQLite · TimeTrails', description: '在浏览器导入 GPX、KML/KMZ、SQLite 数据库、CSV、JSON、TCX 和 FIT 轨迹文件，预览路线、距离、时间与海拔。文件在本机解析，无需上传。' }
+      : { title: 'Track preview (GPX, KML, SQLite) | TimeTrails', description: 'Preview GPX, KML/KMZ, SQLite, CSV, JSON, TCX and FIT routes, times and elevation in your browser. Files are processed locally without uploading.' };
+  }
+
   if (p.startsWith('/apps/timetrails/')) {
     const s = sectionOf(p);
     const name = t('tt.name');

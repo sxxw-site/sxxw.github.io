@@ -185,6 +185,22 @@ for (const [locale, heading] of Object.entries(harborHeadings)) {
     assert.equal(schema.find((node) => node['@type'] === 'WebPage').inLanguage, locale === 'zh-hans' ? 'zh-Hans' : 'en', `Harbor legal/support schema uses its actual body language: ${locale}/${section}`);
   }
 }
+// The GPX preview has two authored bodies; UI locale fallbacks must remain
+// usable without entering the sitemap or claiming untranslated alternatives.
+const gpxPreviewPath = '/apps/timetrails/gpx-preview/';
+for (const locale of languageCatalog.map((entry) => entry.code.toLowerCase())) {
+  const chinese = locale.startsWith('zh') || locale === 'yue';
+  const url = `${origin}${locale === 'zh-hans' ? '' : `/${locale}`}${gpxPreviewPath}`;
+  const page = pages.get(url);
+  const contentLanguage = chinese ? 'zh-Hans' : 'en';
+  assert.ok(page, `GPX preview route exists: ${locale}`);
+  assert.equal(page.index, ['zh-hans', 'en'].includes(locale), `Only authored GPX previews are indexed: ${locale}`);
+  assert.equal(page.canonical, `${origin}${chinese ? '' : '/en'}${gpxPreviewPath}`, `GPX preview canonical matches actual content: ${locale}`);
+  assert.equal(attr(page.html.match(/<main\b[^>]*>/)?.[0] ?? '', 'lang'), contentLanguage, `GPX preview declares its body language: ${locale}`);
+  const schema = JSON.parse(page.html.match(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/)[1]);
+  assert.equal(schema.find((node) => node['@type'] === 'WebPage').inLanguage, contentLanguage, `GPX preview schema matches its body: ${locale}`);
+}
+assert.equal(locations.filter((url) => url.endsWith(gpxPreviewPath)).length, 2, 'Sitemap lists only the Chinese and English GPX previews');
 assert.ok(read('robots.txt').includes('Sitemap: ' + origin + '/sitemap.xml'), 'Crawler sitemap entry');
 for (const match of sitemap.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)) {
   assert.match(match[1], /^\d{4}-\d{2}-\d{2}$/);

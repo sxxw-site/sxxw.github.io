@@ -115,7 +115,7 @@ for (const route of sourceRoutes) {
       `<script type="application/ld+json">${escapeScript(structuredData)}</script>`,
       styles,
     ].join('');
-    const htmlLanguage = route.path === '/apps/harbor/' ? policy.contentLanguage ?? L.htmlLang : L.htmlLang;
+    const htmlLanguage = route.path === '/apps/harbor/' || route.path === '/apps/timetrails/gpx-preview/' ? policy.contentLanguage ?? L.htmlLang : L.htmlLang;
     const htmlAttr = `lang="${htmlLanguage}" data-type="software"${L.rtl ? ' dir="rtl"' : ''}`;
     const html = `<!doctype html><html ${htmlAttr}><head>${head}</head><body><div id="root">${body}</div>${script}</body></html>`;
     const rel = langHref(L.code, route.path);

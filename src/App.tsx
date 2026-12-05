@@ -4,6 +4,7 @@ import { pageMeta } from './app/meta';
 import { useI18n } from './i18n/I18nProvider';
 import MemoriaPage from './pages/MemoriaPage';
 import TimeTrailsPage from './pages/TimeTrailsPage';
+import TimeTrailsGpxPreviewPage from './pages/TimeTrailsGpxPreviewPage';
 import TraceAppPage from './pages/TraceAppPage';
 import AppsPage from './pages/AppsPage';
 import SupportPage from './pages/SupportPage';
@@ -110,6 +111,7 @@ export default function App({ path }: { path?: string }) {
     if (pathname === '/search/') return <SearchPage />;
     if (pathname === '/about/' || pathname === '/contact/') return <CompanyPage kind={pathname === '/about/' ? 'about' : 'contact'} />;
     if (pathname.startsWith('/apps/memoria/')) return <MemoriaPage path={pathname} />;
+    if (pathname === '/apps/timetrails/gpx-preview/') return <TimeTrailsGpxPreviewPage />;
     if (pathname.startsWith('/apps/timetrails/')) return <TimeTrailsPage path={pathname} />;
     if (pathname.startsWith('/apps/traceapp/')) return <TraceAppPage path={pathname} />;
     if (pathname.startsWith('/apps/harbor/')) return <HarborPage path={pathname} />;

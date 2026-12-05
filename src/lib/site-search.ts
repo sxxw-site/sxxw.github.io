@@ -29,8 +29,11 @@ export function buildSiteSearchIndex(t: (key: string) => string, language: strin
     const meta = language === 'zh-hans' ? null : pageMeta(route.path, t, language);
     const harbor = route.path.startsWith(HARBOR_BASE) ? harborCopy(language, harborSection(route.path)) : null;
     const keywords = route.path === HARBOR_BASE ? harbor!.searchKeywords : route.keywords ?? '';
+    const contentLanguage = route.path === '/apps/timetrails/gpx-preview/'
+      ? language.startsWith('zh') || language === 'yue' ? 'zh-Hans' : 'en'
+      : harbor?.lang;
     return { path: route.path, title: meta?.title ?? route.title, description: meta?.description ?? route.description,
-      keywords: `${keywords} ${productKeywords(route.path)}`.trim(), contentLanguage: harbor?.lang };
+      keywords: `${keywords} ${productKeywords(route.path)}`.trim(), contentLanguage };
   });
 }
 

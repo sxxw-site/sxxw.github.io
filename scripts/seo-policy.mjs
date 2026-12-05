@@ -5,6 +5,20 @@ export const HARBOR_DISCOVERY_LANGUAGES = JSON.parse(readFileSync(new URL('../sr
 
 /** Legal documents are currently authored in Chinese in every UI language. */
 export function indexingPolicy(path, language) {
+  // The browser-local GPX tool is authored in Chinese and English only.
+  // Other locale entrances remain usable without claiming translated content.
+  if (path === '/apps/timetrails/gpx-preview/') {
+    const canonicalLanguage = language.startsWith('zh') || language === 'yue' ? DEFAULT_LANGUAGE : 'en';
+    const authoredVersion = language === canonicalLanguage;
+    return {
+      index: authoredVersion,
+      canonicalLanguage,
+      alternates: authoredVersion,
+      alternateLanguages: [DEFAULT_LANGUAGE, 'en'],
+      sitemap: authoredVersion,
+      contentLanguage: canonicalLanguage === DEFAULT_LANGUAGE ? 'zh-Hans' : 'en',
+    };
+  }
   // Harbor has six authored product overviews. Its full support and legal
   // documents remain Chinese/English; untranslated bodies are never indexed.
   if (path.startsWith('/apps/harbor/')) {
