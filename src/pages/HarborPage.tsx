@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { SiteHeader, SiteFooter } from '../components/SiteChrome';
 import DocumentLayout from '../components/DocumentLayout';
 import HarborOpenSourceContent from './HarborOpenSourceContent';
@@ -31,6 +32,14 @@ export default function HarborPage({ path }: { path: string }) {
   );
   const legal = section === 'privacy' || section === 'terms' ? copy[section] : null;
   const harmonyPrivacy = section === 'privacy' ? harborHarmonyosPrivacy(copy.lang) : null;
+  useEffect(() => {
+    if (section !== 'privacy') return;
+    const anchor = window.location.hash.slice(1);
+    if (anchor === 'harmonyos' || anchor.startsWith('harmonyos-section-')) {
+      // The site replaces the prerendered markup when the client starts.
+      document.getElementById(anchor)?.scrollIntoView();
+    }
+  }, [section]);
   const email = `mailto:${HARBOR_CONTACT}?subject=${encodeURIComponent(section === 'open-source' ? 'Harbor LGPL materials request' : 'Harbor support')}`;
   const captureProps = (key: CaptureKey, capture: Capture) => ({ width: capture.width, height: capture.height,
     src: copy.lang === 'zh-Hans' ? capture.src : capture.srcByLanguage?.[copy.lang] ?? capture.srcEn ?? capture.src,
