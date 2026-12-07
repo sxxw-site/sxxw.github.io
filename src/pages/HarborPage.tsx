@@ -10,6 +10,7 @@ import {
 } from '../content/apps/harbor';
 import captures from '../content/apps/harbor.screenshots.json';
 import { harborMacCopy, harborMacRelease } from '../content/apps/harbor.mac';
+import { HARBOR_HARMONYOS_PRIVACY_DATE, harborHarmonyosPrivacy } from '../content/apps/harbor.harmonyos-privacy';
 import '../styles/product-pages.css';
 import '../styles/harbor-pages.css';
 
@@ -29,6 +30,7 @@ export default function HarborPage({ path }: { path: string }) {
     target === 'overview' ? language.normalizedCode : copy.lang === 'zh-Hans' ? 'zh-hans' : 'en', `${pathFor(target)}${hash}`,
   );
   const legal = section === 'privacy' || section === 'terms' ? copy[section] : null;
+  const harmonyPrivacy = section === 'privacy' ? harborHarmonyosPrivacy(copy.lang) : null;
   const email = `mailto:${HARBOR_CONTACT}?subject=${encodeURIComponent(section === 'open-source' ? 'Harbor LGPL materials request' : 'Harbor support')}`;
   const captureProps = (key: CaptureKey, capture: Capture) => ({ width: capture.width, height: capture.height,
     src: copy.lang === 'zh-Hans' ? capture.src : capture.srcByLanguage?.[copy.lang] ?? capture.srcEn ?? capture.src,
@@ -50,6 +52,7 @@ export default function HarborPage({ path }: { path: string }) {
             <p className="page-eyebrow">Harbor · {section === 'overview' ? 'WebDAV / HTTP' : copy.tabs[section]}</p>
             <h1 className="page-title">{section === 'overview' ? copy.title : `Harbor ${copy.tabs[section]}`}</h1>
             <p className="page-lead">{section === 'overview' ? copy.lead : copy.meta[section].description}</p>
+            {harmonyPrivacy && <p><a className="harbor-inline-link" href="#harmonyos">{harmonyPrivacy.title}<span aria-hidden="true"> ↓</span></a></p>}
             {section === 'overview' && <>
               <div className="action-row">
                 <a className="btn-primary" href={HARBOR_APP_STORE} target="_blank" rel="noreferrer">{copy.appStore}<span aria-hidden="true">↗</span></a>
@@ -96,10 +99,15 @@ export default function HarborPage({ path }: { path: string }) {
 
         {section === 'open-source' && <HarborOpenSourceContent language={copy.lang} />}
 
-        {legal && <DocumentLayout title={copy.tabs[section]} eyebrow="Harbor" contentLanguage={copy.lang}
+        {legal && <DocumentLayout title={harmonyPrivacy?.appleTitle ?? copy.tabs[section]} eyebrow="Harbor" contentLanguage={copy.lang}
           meta={`${copy.effective}: ${section === 'terms' ? HARBOR_TERMS_DATE : HARBOR_DATE} · ${HARBOR_COMPANY}`} intro={legal.intro} sections={legal.sections}>
           <h3>{copy.contactTitle}</h3><p><a href={email}>{HARBOR_CONTACT}</a></p>
           <p><a href={APPLE_TESTFLIGHT_TERMS} target="_blank" rel="noreferrer">{copy.appleTerms}<span aria-hidden="true"> ↗</span></a></p>
+        </DocumentLayout>}
+
+        {harmonyPrivacy && <DocumentLayout title={harmonyPrivacy.title} anchor="harmonyos" eyebrow="Harbor · HarmonyOS" contentLanguage={copy.lang}
+          meta={`${copy.effective} · ${HARBOR_HARMONYOS_PRIVACY_DATE} · ${harmonyPrivacy.company}`} intro={harmonyPrivacy.intro} sections={harmonyPrivacy.sections}>
+          <h3>{copy.contactTitle}</h3><p><a href={email}>{HARBOR_CONTACT}</a></p>
         </DocumentLayout>}
 
         {!legal && <section className="product-support-band"><div><h2>{copy.contactTitle}</h2><p>{section === 'open-source' ? harborOpenSourceCopy(copy.lang).requestNote : copy.contactNote}</p><p><a href={email} dir="ltr">{HARBOR_CONTACT}</a></p></div>{section === 'overview' && <a className="btn-ghost" href={sectionHref('support')}>{copy.tabs.support}<span aria-hidden="true">↗</span></a>}</section>}

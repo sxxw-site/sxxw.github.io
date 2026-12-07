@@ -75,12 +75,12 @@ const zh: Copy = {
   meta: {
     'open-source': { title: 'Harbor 开源组件｜VLC 对应源码、许可与重链接材料', description: '下载与 Harbor 指定版本对应的 VLCKit／libVLC 源码、修改、构建材料和许可，查阅替换及重链接步骤。Harbor 自有业务源码保持闭源。' },
     overview: { title: 'Harbor 官网｜NAS 视频播放、待播与离线下载', description: 'Harbor 是 iPhone、iPad 和 Mac 上的 WebDAV / HTTP 视频播放器，支持文件夹浏览、待播、续播与批量离线下载。查看 App Store、Mac 安装包、TestFlight 与使用帮助。' },
-    privacy: { title: 'Harbor 隐私政策｜本机数据、NAS 连接与下载', description: '了解 Harbor 如何在本机保存连接、钥匙串密码、观看记录和下载，以及 NAS 网络请求、删除操作与 TestFlight 测试数据。' },
+    privacy: { title: 'Harbor 隐私政策｜本机数据、NAS 连接与下载', description: '查看 Harbor Apple 版及港湾播放器鸿蒙版的隐私政策，了解 NAS 连接、观看记录、下载和系统权限如何处理。' },
     terms: { title: 'Harbor 使用条款｜应用与测试版使用说明', description: 'Harbor 的使用范围、用户媒体与服务器责任、测试版说明、功能限制及官方联系渠道。' },
     support: { title: 'Harbor 使用帮助｜连接 NAS、播放与离线下载', description: '设置 WebDAV 连接，排查局域网发现与播放问题，了解单文件与批量下载、重复提示、离线播放和本地删除。' },
   },
   privacy: {
-    intro: `本政策适用于 Harbor 应用，由 ${HARBOR_COMPANY} 提供。Harbor 是用户自行配置视频服务的播放器，当前版本不设置开发者账号，不展示广告，也不集成分析 SDK 或开发者自建遥测服务。`,
+    intro: `本政策适用于 Apple 平台的 Harbor 应用，由 ${HARBOR_COMPANY} 提供。Harbor 是用户自行配置视频服务的播放器，当前版本不设置开发者账号，不展示广告，也不集成分析 SDK 或开发者自建遥测服务。`,
     sections: [
       { title: '本机保存的资料', body: ['服务器地址、显示名称、用户名、待播列表、连续播放设置和观看记录保存在设备的应用数据目录；服务器密码保存在系统钥匙串。当前版本不提供跨设备云同步。', '带临时令牌的视频链接可能作为待播、观看记录或下载记录的一部分保存在本机。Harbor 本身没有将资料库或私人视频上传给开发者的功能。设备系统的备份、诊断与恢复按系统设置处理。'] },
       { title: '局域网发现和服务器连接', body: ['经系统允许后，局域网发现使用 Bonjour 服务信息查找兼容设备，读取其名称、地址和服务端口，并检查 WebDAV 服务。发现阶段不使用保存的密码，不会替你登录 NAS。', '浏览、播放或下载时，Harbor 会直接请求你指定的服务器；启用认证时，会向该服务器提供所需登录信息。HTTP 不加密传输，适用于可信网络；HTTPS 使用系统证书验证，不提供无效证书绕过。', '服务器运营者可能记录 IP 地址、请求时间和访问文件等信息，其处理方式取决于该服务器。请仅配置你信任并有权访问的服务。'] },
@@ -147,12 +147,12 @@ const en: Copy = {
   meta: {
     'open-source': { title: 'Harbor open-source libraries | VLC sources, licences and relinking', description: 'Download version-matched VLC sources, patches, licences and Harbor relinking materials. Harbor application source remains proprietary.' },
     overview: { title: 'Harbor | NAS video playback, queues and offline downloads', description: 'Harbor plays WebDAV and HTTP video on iPhone, iPad and Mac, with queues, resume and batch offline downloads. Find the App Store app, Mac installer and TestFlight beta.' },
-    privacy: { title: 'Harbor privacy policy | Device data, servers and downloads', description: 'How Harbor stores connections, Keychain passwords, history and downloads on your device, makes server requests, handles deletion, and works with TestFlight testing data.' },
+    privacy: { title: 'Harbor privacy policy | Device data, servers and downloads', description: 'Read the Harbor privacy policies for Apple platforms and HarmonyOS, including NAS connections, watch history, downloads and system permissions.' },
     terms: { title: 'Harbor terms | App use and beta information', description: 'Harbor’s purpose, your media and server responsibilities, beta availability, feature limits and official contact information.' },
     support: { title: 'Harbor support | WebDAV, playback and offline downloads', description: 'Set up your NAS connection and troubleshoot discovery, playback, downloads, duplicate notices, offline viewing and local deletion, including single-file and batch downloads.' },
   },
   privacy: {
-    intro: `This policy applies to Harbor, provided by ${HARBOR_COMPANY} Harbor plays video from services you configure. The current app has no developer account, advertising, analytics SDK or developer-operated telemetry service.`,
+    intro: `This policy applies to Harbor on Apple platforms, provided by ${HARBOR_COMPANY} Harbor plays video from services you configure. The current app has no developer account, advertising, analytics SDK or developer-operated telemetry service.`,
     sections: [
       { title: 'Data stored on your device', body: ['Server addresses, display names, usernames, queues, continuous-playback preferences and watch history are stored in the app’s data directory. Server passwords are stored in the system Keychain. Harbor currently provides no cloud sync between devices.', 'Links containing temporary tokens may be saved in queue, history or download records. Harbor itself has no feature that uploads your library or private videos to the developer. System backups, diagnostics and restoration are governed by your device settings.'] },
       { title: 'Local discovery and server requests', body: ['With system permission, discovery uses Bonjour service information to find compatible devices, read names, addresses and ports, and check WebDAV availability. Discovery does not use saved passwords or sign in to your NAS.', 'Browsing, playing and downloading send requests directly to the server you choose. Authentication provides the login information that server requires. HTTP traffic is unencrypted and intended for trusted networks. HTTPS uses system certificate validation; Harbor does not bypass invalid certificates.', 'Your server operator may log IP addresses, request times and accessed files. That operator controls its own data practices. Configure only services you trust and are authorised to access.'] },
