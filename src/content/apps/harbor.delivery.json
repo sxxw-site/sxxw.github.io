@@ -8,6 +8,25 @@
   "releaseBase": "https://github.com/sxxw-site/sxxw.github.io/releases/download/harbor-vlc-3.7.3-20261116/",
   "applicationBuilds": [
     {
+      "version": "0.0.2",
+      "build": "612070922",
+      "offerIncluded": true,
+      "libraryMaterials": {
+        "source": {
+          "filename": "harbor-vlc-sources-3.7.3-harbor-612070922.tar.gz",
+          "bytes": 301516328,
+          "sha256": "1c40876f6cd2b8d620f5fabe8fde4ca61eda31170e319baa8d98188b28b3011a",
+          "href": "https://github.com/sxxw-site/sxxw.github.io/releases/download/harbor-testflight-0.0.2-612070922/harbor-vlc-sources-3.7.3-harbor-612070922.tar.gz"
+        },
+        "manifest": {
+          "filename": "VLC-SOURCE-MANIFEST-612070922.json",
+          "bytes": 1424666,
+          "sha256": "5eba56ff7093af82dd760157fa36f1805f0d0bdac39b19e48718e1204fe9539f",
+          "href": "https://github.com/sxxw-site/sxxw.github.io/releases/download/harbor-testflight-0.0.2-612070922/VLC-SOURCE-MANIFEST-612070922.json"
+        }
+      }
+    },
+    {
       "version": "0.0.3",
       "build": "612070937",
       "offerIncluded": true
@@ -152,12 +171,21 @@
   },
   "checksums": {
     "filename": "SHA256SUMS.txt",
-    "href": "https://github.com/sxxw-site/sxxw.github.io/releases/download/harbor-testflight-0.0.3-612070937/SHA256SUMS.txt"
+    "href": "https://github.com/sxxw-site/sxxw.github.io/releases/download/harbor-testflight-0.0.2-612070922/SHA256SUMS.txt"
   },
   "relink": {
     "route": "LGPL-2.1-section-6a",
     "verified": true,
     "artifacts": [
+      {
+        "platform": "macos",
+        "version": "0.0.2",
+        "build": "612070922",
+        "filename": "Harbor-0.0.2-612070922-macos-relink-kit.tar.gz",
+        "bytes": 9694428,
+        "sha256": "331a48d32c2f8eefd728d76447bc7c0c58cda900b7cb5d702167d7fd3f5a89d6",
+        "href": "https://github.com/sxxw-site/sxxw.github.io/releases/download/harbor-testflight-0.0.2-612070922/Harbor-0.0.2-612070922-macos-relink-kit.tar.gz"
+      },
       {
         "platform": "ios",
         "version": "0.0.3",

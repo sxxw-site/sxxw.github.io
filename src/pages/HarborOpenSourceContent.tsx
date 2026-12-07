@@ -40,10 +40,17 @@ export default function HarborOpenSourceContent({ language }: { language: string
       <p className="harbor-delivery-note">{copy.relinkDetail}</p>
       {harborDelivery.applicationBuilds.map((app) => {
         const files = availableRelinks.filter((file) => file.version === app.version && file.build === app.build);
+        const version = `${app.version} (${app.build})`;
+        const materials = app.libraryMaterials;
         return <div className="harbor-relink-build" key={`${app.version}-${app.build}`}>
-          <h3>Harbor {app.version} ({app.build})</h3>
+          <h3>Harbor {version}</h3>
           <p className="harbor-delivery-note">{app.offerIncluded ? copy.offerIncluded : copy.historicalBuild}</p>
-          {files.length ? <ul className="harbor-downloads">{files.map((file) => artifact(file, file.platform === 'macos' ? copy.relinkMac : copy.relinkIOS, copy.relinkDetail, `${file.version} (${file.build})`))}</ul>
+          {materials && <ul className="harbor-downloads">
+            {artifact(materials.source, copy.source, copy.sourceDetail, version)}
+            {artifact(materials.manifest, copy.sourceManifest, copy.sourceManifestDetail, version)}
+            {materials.notices && artifact(materials.notices, copy.notices, copy.noticesDetail, version)}
+          </ul>}
+          {files.length ? <ul className="harbor-downloads">{files.map((file) => artifact(file, file.platform === 'macos' ? copy.relinkMac : copy.relinkIOS, copy.relinkDetail, version))}</ul>
             : <p className="harbor-delivery-note">{copy.noPublishedRelink}</p>}
         </div>;
       })}

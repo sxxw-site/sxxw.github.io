@@ -19,7 +19,12 @@ type Delivery = {
   libvlcVersion: string;
   vlckitCommit: string;
   libvlcCommit: string;
-  applicationBuilds: Array<{ version: string; build: string; offerIncluded: boolean }>;
+  applicationBuilds: Array<{
+    version: string;
+    build: string;
+    offerIncluded: boolean;
+    libraryMaterials?: { source: DeliveryArtifact; manifest: DeliveryArtifact; notices?: DeliveryArtifact };
+  }>;
   source: DeliveryArtifact;
   notices: DeliveryArtifact;
   offer: DeliveryArtifact;
@@ -47,6 +52,8 @@ const zh = {
   application: '对应 Harbor 版本',
   source: '下载 VLC 对应源码',
   sourceDetail: '含实际使用的库源码、Harbor 对库的补丁、构建脚本、版本清单与组件许可。',
+  sourceManifest: '下载 VLC 源码清单',
+  sourceManifestDetail: '列出对应源码归档的文件、SHA-256 校验值和构建输入。',
   notices: '下载完整组件告知',
   noticesDetail: '所选播放构建的版权、许可证及第三方声明，与 App 内的组件告知一致。',
   relink: '应用重链接材料',
@@ -136,6 +143,8 @@ const en: typeof zh = {
   application: 'Matching Harbor versions',
   source: 'Download VLC corresponding sources',
   sourceDetail: 'The libraries used, Harbor’s library patches, build scripts, version inventory and component licences.',
+  sourceManifest: 'Download the VLC source manifest',
+  sourceManifestDetail: 'Lists the files, SHA-256 checksums and build inputs for the matching source archive.',
   notices: 'Download complete component notices',
   noticesDetail: 'Copyright, licence and third-party notices for this playback build, matching the notices bundled in the app.',
   relink: 'Application relinking materials',
