@@ -9,6 +9,11 @@
   "applicationBuilds": [
     {
       "version": "0.0.3",
+      "build": "612092307",
+      "offerIncluded": true
+    },
+    {
+      "version": "0.0.3",
       "build": "612092146",
       "offerIncluded": true
     },
@@ -206,12 +211,21 @@
   },
   "checksums": {
     "filename": "SHA256SUMS.txt",
-    "href": "https://sxxw.site/apps/harbor/open-source/materials/612092146/SHA256SUMS.txt"
+    "href": "https://sxxw.site/apps/harbor/open-source/materials/612092307/SHA256SUMS.txt"
   },
   "relink": {
     "route": "LGPL-2.1-section-6a",
     "verified": true,
     "artifacts": [
+      {
+        "platform": "ios",
+        "version": "0.0.3",
+        "build": "612092307",
+        "filename": "Harbor-0.0.3-612092307-ios-relink-kit.tar.gz",
+        "bytes": 7305454,
+        "sha256": "5025db28b1a965ac93d55e0e9defe9e5528bd945634d40ed4eedc55495884230",
+        "href": "https://sxxw.site/apps/harbor/open-source/materials/612092307/Harbor-0.0.3-612092307-ios-relink-kit.tar.gz"
+      },
       {
         "platform": "ios",
         "version": "0.0.3",
