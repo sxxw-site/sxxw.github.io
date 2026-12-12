@@ -3,6 +3,9 @@ const countryKey = "taptrail:ipinfo:country";
 const countryPattern = /^[A-Z]{2}$/;
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+// The browser counts all in-flight keepalive request bodies against a single quota.
+let pendingKeepaliveBytes = 0;
+
 function readStorage(area, key) {
   try {
     return globalThis[area].getItem(key);
@@ -96,17 +99,45 @@ export function createTapTrail({ endpoint, appID, writeKey, appVersion }) {
         app_version: appVersion,
         properties: { ...properties },
       };
-      event.country_code = await getCountry();
-      if (signal.aborted) return false;
+      const country = getCountry();
+      if (!(country instanceof Promise)) return upload(event, country);
+
+      // Start the keepalive request synchronously before the page is frozen.
+      // The late IPinfo result still populates the cache for future events.
+      let sent;
+      const flush = () => { sent ??= upload(event); };
+      globalThis.window?.addEventListener("pagehide", flush, { once: true });
+      try {
+        const code = await country;
+        return sent ?? upload(event, code);
+      } finally {
+        globalThis.window?.removeEventListener("pagehide", flush);
+      }
+    } catch {
+      return false;
+    }
+  }
+
+  async function upload(event, country) {
+    if (signal.aborted) return false;
+    let reserved = 0;
+    try {
+      event.country_code = country;
+      const body = JSON.stringify({ events: [event] });
+      const bytes = new TextEncoder().encode(body).byteLength;
+      if (pendingKeepaliveBytes + bytes <= 64 * 1024) {
+        reserved = bytes;
+        pendingKeepaliveBytes += reserved;
+      }
       const response = await fetch(url, {
         method: "POST",
-        keepalive: true,
+        keepalive: reserved > 0,
         signal,
         credentials: "omit",
         redirect: "error",
         referrerPolicy: "origin",
         headers: { "Content-Type": "application/json", "X-TapTrail-Key": writeKey },
-        body: JSON.stringify({ events: [event] }),
+        body,
       });
       if (!response.ok) return false;
       const { results } = await response.json();
@@ -114,6 +145,8 @@ export function createTapTrail({ endpoint, appID, writeKey, appVersion }) {
         (results[0].status === "accepted" || results[0].status === "duplicate");
     } catch {
       return false;
+    } finally {
+      pendingKeepaliveBytes -= reserved;
     }
   }
 
@@ -183,10 +216,10 @@ function observePages(track, includePath) {
   const details = environment(navigator);
   let lastPath;
   let stopped = false;
-  function view() {
+  function view(restored = false) {
     if (stopped) return;
     const url = new URL(window.location.href);
-    if (lastPath === url.pathname) return;
+    if (!restored && lastPath === url.pathname) return;
     const referrer = lastPath === undefined ? document.referrer : "";
     lastPath = url.pathname;
     if (!includePath(lastPath)) return;
@@ -207,11 +240,15 @@ function observePages(track, includePath) {
     history[method] = wrapped;
     return () => { if (history[method] === wrapped) history[method] = original; };
   });
-  window.addEventListener("popstate", view);
+  const onPop = () => view();
+  const onShow = event => { if (event.persisted) view(true); };
+  window.addEventListener("popstate", onPop);
+  window.addEventListener("pageshow", onShow);
   view();
   return () => {
     stopped = true;
-    window.removeEventListener("popstate", view);
+    window.removeEventListener("popstate", onPop);
+    window.removeEventListener("pageshow", onShow);
     for (const reset of restore) reset();
   };
 }
