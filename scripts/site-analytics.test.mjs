@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { createServer } from 'vite';
+import { createTapTrail } from '../src/lib/taptrail.mjs';
 
 let server;
 let analytics;
@@ -22,6 +23,40 @@ test('analytics is disabled outside the production origin, when unconfigured or 
   assert.deepEqual(analytics.siteAnalyticsConfig(origin, id, webKey), {
     appID: id, writeKey: webKey, endpoint: 'https://d1u4uxgoy48nj6.cloudfront.net/tapTrai/api',
   });
+});
+
+test('page views use the key-based endpoint and keep the existing visitor ID', async t => {
+  const appID = '70fbc864-5899-4148-98df-e75ed9fa8f9f';
+  const config = analytics.siteAnalyticsConfig('https://sxxw.site', appID, 'tt_web_' + 'x'.repeat(43));
+  const clientKey = `taptrail:client:${config.endpoint}/v1/apps/${appID}/events/batch`;
+  const clientID = crypto.randomUUID();
+  for (const area of ['localStorage', 'sessionStorage']) {
+    const original = Object.getOwnPropertyDescriptor(globalThis, area);
+    const values = new Map();
+    Object.defineProperty(globalThis, area, { configurable: true, value: {
+      getItem: key => values.get(key) ?? null,
+      setItem: (key, value) => values.set(key, value),
+      removeItem: key => values.delete(key),
+    } });
+    t.after(() => {
+      if (original) Object.defineProperty(globalThis, area, original);
+      else delete globalThis[area];
+    });
+  }
+  localStorage.setItem(clientKey, clientID);
+  sessionStorage.setItem('taptrail:ipinfo:country', 'SG');
+  const request = t.mock.method(globalThis, 'fetch', async () => Response.json({ results: [{ index: 0, status: 'accepted' }] }));
+  const tracker = createTapTrail(config);
+  assert.equal(await tracker.track('page_view', { path: '/' }), true);
+  assert.equal(request.mock.callCount(), 1);
+  const [url, options] = request.mock.calls[0].arguments;
+  assert.equal(url, config.endpoint + '/v1/events/batch');
+  assert.equal(options.method, 'POST');
+  assert.equal(options.headers['X-TapTrail-Key'], config.writeKey);
+  assert.equal(JSON.parse(options.body).events[0].client_id, clientID);
+  assert.ok(!options.body.includes(appID));
+  tracker.revoke();
+  assert.equal(localStorage.getItem(clientKey), null);
 });
 
 test('only known public routes are recorded, including localized pages', () => {

@@ -76,8 +76,10 @@ export function createTapTrail({ endpoint, appID, writeKey, appVersion }) {
   if (!uuidPattern.test(appID) || typeof writeKey !== "string" || !writeKey) {
     throw new TypeError("appID and writeKey are required");
   }
-  const url = base.href.replace(/\/+$/, "") + "/v1/apps/" + appID + "/events/batch";
-  const clientKey = "taptrail:client:" + url;
+  const collector = base.href.replace(/\/+$/, "");
+  const url = collector + "/v1/events/batch";
+  // Keep the original per-app storage key across SDK upgrades and write key rotations.
+  const clientKey = "taptrail:client:" + collector + "/v1/apps/" + appID + "/events/batch";
   let clientID = readStorage("localStorage", clientKey);
   if (!uuidPattern.test(clientID)) {
     clientID = crypto.randomUUID();
