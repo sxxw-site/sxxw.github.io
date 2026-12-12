@@ -36,7 +36,17 @@ jobs:
           npm test
 
       - name: Build site
-        run: npm run build
+        env:
+          VITE_TAPTRAIL_APP_ID: ${{ vars.VITE_TAPTRAIL_APP_ID }}
+          VITE_TAPTRAIL_WRITE_KEY: ${{ vars.VITE_TAPTRAIL_WRITE_KEY }}
+        run: |
+          if [[ -n "$VITE_TAPTRAIL_APP_ID" || -n "$VITE_TAPTRAIL_WRITE_KEY" ]]; then
+            [[ "$VITE_TAPTRAIL_APP_ID" =~ ^[A-Fa-f0-9]{8}(-[A-Fa-f0-9]{4}){3}-[A-Fa-f0-9]{12}$ && "$VITE_TAPTRAIL_WRITE_KEY" =~ ^tt_web_[a-zA-Z0-9_-]{43}$ ]] || {
+              echo "Expected an app UUID and a public web write key for sxxw.site."
+              exit 1
+            }
+          fi
+          npm run build
 
       - name: Check indexing signals
         run: npm run seo:check

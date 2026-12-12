@@ -4,6 +4,7 @@ import App from './App';
 import { I18nProvider, loadDictionary } from './i18n/I18nProvider';
 import { DEFAULT_LANGUAGE, normalizeLanguageCode } from './i18n/config';
 import { splitLangPath } from './i18n/path';
+import SiteAnalytics from './components/SiteAnalytics';
 import SiteAppearance from './components/SiteAppearance';
 import { initializeSiteStyle } from './lib/site-style';
 import { localizedSiteHref } from './lib/site-navigation';
@@ -28,7 +29,7 @@ async function boot() {
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <I18nProvider initialLanguage={pageLanguage} dictionary={dictionary}>
-        <SiteAppearance><App path={path} /></SiteAppearance>
+        <SiteAppearance><App path={path} /><SiteAnalytics /></SiteAppearance>
       </I18nProvider>
     </StrictMode>,
   );

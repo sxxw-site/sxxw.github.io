@@ -1,0 +1,14 @@
+.analytics-settings { padding-block: 8px; }
+.analytics-settings button { min-height: 44px; border: 0; padding: 0; background: transparent; font-size: 14px; color: var(--text-dim); cursor: pointer; }
+.analytics-settings button:hover { text-decoration: underline; color: var(--accent); }
+.analytics-notice { position: sticky; bottom: 0; z-index: 900; background: var(--card-bg); border-top: 1px solid var(--hairline); max-height: 50dvh; overflow: auto; }
+.analytics-notice .container { padding-block: 16px max(16px, env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.analytics-notice p { margin: 0; font-size: 14px; line-height: 1.6; max-width: 70ch; }
+.analytics-notice .container > div { display: flex; flex-shrink: 0; gap: 12px; }
+.analytics-notice button { flex: 1 0 auto; min-width: 96px; }
+@media (max-width: 700px) {
+    .analytics-notice .container { flex-direction: column; align-items: stretch; gap: 12px; }
+}
+@media print {
+    .analytics-settings, .analytics-notice { display: none; }
+}
