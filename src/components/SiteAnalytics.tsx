@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { isPublicPage, siteAnalyticsConfig } from '../lib/site-analytics';
+import { isPublicPage, siteAnalyticsConfig, withVisitorLock } from '../lib/site-analytics';
 
 const config = siteAnalyticsConfig(window.location.origin, import.meta.env.VITE_TAPTRAIL_APP_ID, import.meta.env.VITE_TAPTRAIL_WRITE_KEY);
 const consentKey = 'sxxw:analytics:' + config?.appID;
@@ -41,9 +41,12 @@ function PageViewTracker() {
     // Start only after this effect survives StrictMode's initial cleanup.
     void import('../lib/taptrail.mjs').then(({ createTapTrail }) => {
       if (cancelled) return;
-      const tracker = createTapTrail(options);
-      revoke = tracker.revoke;
-      tracker.startPageViews({ includePath: isPublicPage });
+      return withVisitorLock(() => {
+        if (cancelled || !pageViewsEnabled()) return;
+        const tracker = createTapTrail(options);
+        revoke = tracker.revoke;
+        tracker.startPageViews({ includePath: isPublicPage });
+      });
     }).catch(() => { /* A blocked SDK must not interrupt the site. */ });
     return () => { cancelled = true; revoke?.(); };
   }, [enabled]);
