@@ -89,18 +89,31 @@ export function createTapTrail({ endpoint, appID, writeKey, appVersion }) {
   const { signal } = controller;
   const getCountry = countryLookup(signal);
 
+  function makeEvent(name, properties) {
+    return {
+      event_id: crypto.randomUUID(),
+      client_id: clientID,
+      platform: "web",
+      name,
+      occurred_at: new Date().toISOString(),
+      app_version: appVersion,
+      properties: { ...properties },
+    };
+  }
+
+  function finishUsage(durationMS) {
+    if (signal.aborted || durationMS < 1) return;
+    // The page may already be freezing. Use a single keepalive upload and
+    // never start another country lookup, retry timer or background worker.
+    const cached = readStorage("sessionStorage", countryKey);
+    void upload(makeEvent("usage_session", { duration_ms: durationMS }),
+      countryPattern.test(cached) ? cached : undefined);
+  }
+
   async function track(name, properties = {}) {
-    if (signal.aborted) return false;
+    if (signal.aborted || name === "usage_session") return false;
     try {
-      const event = {
-        event_id: crypto.randomUUID(),
-        client_id: clientID,
-        platform: "web",
-        name,
-        occurred_at: new Date().toISOString(),
-        app_version: appVersion,
-        properties: { ...properties },
-      };
+      const event = makeEvent(name, properties);
       const country = getCountry();
       if (!(country instanceof Promise)) return upload(event, country);
 
@@ -155,7 +168,7 @@ export function createTapTrail({ endpoint, appID, writeKey, appVersion }) {
   let stop;
   function startPageViews({ includePath = () => true } = {}) {
     if (signal.aborted) throw new Error("Tracking has been revoked");
-    stop ??= observePages(track, includePath);
+    stop ??= observePages(track, includePath, finishUsage);
     return () => {
       stop?.();
       stop = undefined;
@@ -213,18 +226,37 @@ function attribution(url, referrer) {
   return fields;
 }
 
-function observePages(track, includePath) {
+function observePages(track, includePath, finishUsage) {
   const { history, document, navigator } = window;
   const details = environment(navigator);
   let lastPath;
+  let visibleSince;
   let stopped = false;
-  function view(restored = false) {
-    if (stopped) return;
+  let away = false;
+  let restored = false;
+
+  function finish() {
+    if (visibleSince === undefined) return;
+    const elapsed = Math.floor(window.performance.now() - visibleSince);
+    visibleSince = undefined;
+    finishUsage(Math.min(elapsed, 7 * 24 * 60 * 60 * 1000));
+  }
+
+  function view() {
+    if (stopped || away) return;
+    if (document.visibilityState !== "visible") {
+      finish();
+      return;
+    }
     const url = new URL(window.location.href);
+    const allowed = includePath(url.pathname);
+    if (allowed) visibleSince ??= window.performance.now();
+    else finish();
     if (!restored && lastPath === url.pathname) return;
+    restored = false;
     const referrer = lastPath === undefined ? document.referrer : "";
     lastPath = url.pathname;
-    if (!includePath(lastPath)) return;
+    if (!allowed) return;
     void track("page_view", {
       path: lastPath.slice(0, 256),
       ...attribution(url, referrer),
@@ -242,15 +274,28 @@ function observePages(track, includePath) {
     history[method] = wrapped;
     return () => { if (history[method] === wrapped) history[method] = original; };
   });
-  const onPop = () => view();
-  const onShow = event => { if (event.persisted) view(true); };
-  window.addEventListener("popstate", onPop);
+  const onHide = () => {
+    away = true;
+    finish();
+  };
+  const onShow = event => {
+    if (!event.persisted) return;
+    away = false;
+    restored = true;
+    view();
+  };
+  document.addEventListener("visibilitychange", view);
+  window.addEventListener("pagehide", onHide);
+  window.addEventListener("popstate", view);
   window.addEventListener("pageshow", onShow);
   view();
   return () => {
     stopped = true;
-    window.removeEventListener("popstate", onPop);
+    document.removeEventListener("visibilitychange", view);
+    window.removeEventListener("pagehide", onHide);
+    window.removeEventListener("popstate", view);
     window.removeEventListener("pageshow", onShow);
     for (const reset of restore) reset();
+    finish();
   };
 }
