@@ -71,8 +71,6 @@
 .harbor-relink-build > .harbor-delivery-note { margin-block: 0 12px; }
 .harbor-relink-build .harbor-downloads { margin: 0; }
 .harbor-other-builds .harbor-relink-build { border-top: 1px solid var(--hairline); padding-inline-start: 16px; }
-.harbor-verification-scope { border-top: 1px solid var(--hairline); }
-.harbor-verification-scope p { margin: 0 0 16px; max-width: 76ch; color: var(--text-dim); font-size: 15px; line-height: 1.9; }
 @media (max-width: 767px) {
   .harbor-delivery-version, .harbor-download { grid-template-columns: minmax(0, 1fr); }
   .harbor-download-link { font-size: 18px; }
