@@ -120,8 +120,16 @@ test('HarmonyOS privacy pages describe foreground sessions separately from Apple
     const html = renderRoute('/apps/harbor/privacy/', code, dictionary(code));
     const policy = html.match(/<article id="harmonyos"[^>]*>([\s\S]*?)<\/article>/)?.[1];
     assert.ok(policy, code);
+    assert.match(policy, /2026-12-14/, code);
     assert.match(policy, code === 'en' ? /time in the foreground/i : /前台使用时长/, code);
-    assert.doesNotMatch(policy, /IPinfo|app_reinstall/);
+    assert.match(policy, /IPinfo/, code);
+    assert.ok(policy.includes('https://ipinfo.io/json'), code);
+    assert.match(policy, code === 'en' ? /public IP address/ : /公网 IP/, code);
+    assert.match(policy, /app_reinstall/, code);
+    assert.match(policy, /Asset Store/, code);
+    assert.match(policy, code === 'en' ? /phones and tablets/i : /手机和平板/, code);
+    assert.match(policy, code === 'en' ? /TVs and 2-in-1 devices/ : /电视和二合一设备/, code);
+    assert.match(policy, code === 'en' ? /1,000 events or 2 MiB/ : /1000 条记录或 2 MiB/, code);
   }
   const memoria = renderRoute('/apps/memoria/harmony/privacy/', 'zh-hans', dictionary('zh-hans'));
   assert.match(memoria, /你同意本政策后/);
