@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { productNames } from '../i18n/productNames';
+import { useI18n } from '../i18n/I18nProvider';
 import { SiteFooter, SiteHeader } from '../components/SiteChrome';
-import { MIGRATE_FALLBACK, TIMETRAILS_APPSTORE_URL, resolveMigrateStrings, type MigrateStrings } from '../lib/migrate';
+import { TIMETRAILS_APPSTORE_URL, resolveMigrateStrings } from '../lib/migrate';
 import { timeTrailsScreenshot } from '../lib/timetrails';
 import { previewImage } from '../lib/app-preview';
 import '../styles/utility-pages.css';
@@ -12,14 +13,9 @@ import '../styles/utility-pages.css';
  * 纯说明页，不读取任何用户数据；迁移动作在「足迹」App 内完成。
  */
 export default function MigratePage() {
-  const [t, setT] = useState<MigrateStrings>(MIGRATE_FALLBACK);
-  const [language, setLanguage] = useState('zh-hans');
-
-  useEffect(() => {
-    setT(resolveMigrateStrings());
-    setLanguage((new URLSearchParams(window.location.search).get('lang') || 'zh-hans').trim().replace(/_/g, '-').toLowerCase());
-  }, []);
-  const isChinese = language.startsWith('zh') || language === 'yue';
+  const { t: ui, language } = useI18n();
+  const names = productNames(language.normalizedCode);
+  const t = resolveMigrateStrings(language.normalizedCode);
 
   const steps: Array<[string, string]> = [
     [t.s1t, t.s1d],
@@ -31,24 +27,24 @@ export default function MigratePage() {
     <main className="utility-shell" id="page-content" tabIndex={-1}>
       <header className="utility-migrate-hero">
         <div className="utility-intro">
-          <p className="utility-eyebrow">出行轨迹 <span aria-hidden="true">→</span> TimeTrails</p>
+          <p className="utility-eyebrow">{names.traceapp} <span aria-hidden="true">→</span> {names.timetrails}</p>
           <h1 className="fb-title">{t.title}</h1>
           <p className="fb-intro">{t.intro}</p>
-          <p className="utility-migrate-label">{isChinese ? '按以下 3 步迁移轨迹' : 'Move your trails in 3 steps'}</p>
+          <p className="utility-migrate-label">{ui('migrate.steps')}</p>
         </div>
         <div className="utility-migrate-preview">
-          <img {...previewImage(timeTrailsScreenshot(language === 'yue' ? 'zh-hant' : language, 'overview'), '(max-width: 520px) 144px, 180px')} alt={isChinese ? '足迹-时光轨迹的轨迹总览界面' : 'TimeTrails trail overview screen'} width={1320} height={2868} />
+          <img {...previewImage(timeTrailsScreenshot(language.normalizedCode === 'yue' ? 'zh-hant' : language.normalizedCode, 'overview'), '(max-width: 520px) 144px, 180px')} alt={ui('migrate.preview')} width={1320} height={2868} />
         </div>
       </header>
 
-      <ol className="mig-steps" aria-label={isChinese ? '数据迁移步骤' : 'Data migration steps'}>
+      <ol className="mig-steps" aria-label={ui('migrate.steps')}>
         {steps.map(([title, detail], i) => <li className="mig-step" key={title}>
           <span className="mig-num" aria-hidden="true">0{i + 1}</span>
           <div className="mig-body">
             <h2 className="mig-step-title">{title}</h2>
             <p className="mig-step-detail">{detail}</p>
             {i === 0 && <a className="btn-primary utility-migrate-download" href={TIMETRAILS_APPSTORE_URL} target="_blank" rel="noreferrer">{t.getApp}<span aria-hidden="true">↗</span></a>}
-            {i === 2 && <p className="utility-folder-path"><code>{isChinese ? '文件 › 我的 iPhone › 出行轨迹 › db' : 'Files › On My iPhone › 出行轨迹 › db'}</code></p>}
+            {i === 2 && <p className="utility-folder-path"><code>{ui('migrate.path')} › <bdi>出行轨迹 › db</bdi></code></p>}
           </div>
         </li>)}
       </ol>

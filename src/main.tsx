@@ -2,7 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import { I18nProvider, loadDictionary } from './i18n/I18nProvider';
-import { DEFAULT_LANGUAGE, normalizeLanguageCode } from './i18n/config';
+import { DEFAULT_LANGUAGE, matchLanguage, normalizeLanguageCode } from './i18n/config';
 import { splitLangPath } from './i18n/path';
 import SiteAnalytics from './components/SiteAnalytics';
 import SiteAppearance from './components/SiteAppearance';
@@ -21,7 +21,8 @@ const utilityPage = path === '/feedback/' || path === '/migrate/';
 const explicitLanguage = new URLSearchParams(window.location.search).get('lang');
 // Public URLs keep their authored language, regardless of saved/browser preferences.
 // Preserve explicit language parameters used by existing app WebViews and utility pages.
-const pageLanguage = hasPrefix ? lang : explicitLanguage || (utilityPage ? undefined : DEFAULT_LANGUAGE);
+const requestedLanguage = explicitLanguage ? matchLanguage(explicitLanguage) ?? (utilityPage ? 'en' : DEFAULT_LANGUAGE) : undefined;
+const pageLanguage = hasPrefix ? lang : requestedLanguage ?? (utilityPage ? undefined : DEFAULT_LANGUAGE);
 
 // Load the URL's dictionary before rendering so the static page keeps its language.
 async function boot() {

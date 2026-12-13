@@ -66,11 +66,11 @@
 .harbor-licence-links { list-style: none; padding: 0; margin: 0; }
 .harbor-licence-links a { display: inline-flex; align-items: center; min-height: 44px; gap: 8px; line-height: 1.65; overflow-wrap: anywhere; }
 .harbor-licence-links code { font-size: 0.85em; }
-.harbor-delivery > details > summary { padding-block: 14px; font-size: 18px; font-weight: 500; }
-.harbor-relink-build > summary span { display: inline-block; margin-inline-start: 16px; font-size: 14px; color: var(--text-dim); }
+.harbor-build-picker { display: grid; gap: 8px; max-width: 400px; margin-bottom: 12px; color: var(--text-dim); font-size: 14px; }
+.harbor-build-picker select { width: 100%; min-width: 0; min-height: 44px; padding: 8px 12px; border: 1px solid var(--card-stroke); border-radius: var(--radius-md); background: var(--card-bg); color: var(--text-main); font-size: 16px; cursor: pointer; }
+.harbor-build-picker select:hover { border-color: var(--accent); }
 .harbor-relink-build > .harbor-delivery-note { margin-block: 0 12px; }
 .harbor-relink-build .harbor-downloads { margin: 0; }
-.harbor-other-builds .harbor-relink-build { border-top: 1px solid var(--hairline); padding-inline-start: 16px; }
 @media (max-width: 767px) {
   .harbor-delivery-version, .harbor-download { grid-template-columns: minmax(0, 1fr); }
   .harbor-download-link { font-size: 18px; }

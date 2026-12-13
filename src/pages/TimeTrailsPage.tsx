@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { productNames } from '../i18n/productNames';
 import timetrails from '../content/apps/timetrails.zh.json';
 import { SiteHeader, SiteFooter } from '../components/SiteChrome';
 import DocumentLayout from '../components/DocumentLayout';
@@ -17,22 +18,18 @@ const STORE = timetrails.storeName;
 const BASE = '/apps/timetrails/';
 const ENGLISH_PUBLISHER = 'Shanghai Shuxia Xiaowu Network Technology Co., Ltd.';
 const tabWord = (t: T, s: Section) => t(`app.tab.${s === 'getting-started' ? 'start' : s}`);
-const appNameFor = (t: T) => {
-  const name = t('tt.name');
-  return name === 'tt.name' ? APP : name;
-};
 
 export default function TimeTrailsPage({ path }: { path: string }) {
   const { t, language } = useI18n();
   const href = (target: string) => localizedSiteHref(language.normalizedCode, target);
-  const appName = appNameFor(t);
+  const appName = productNames(language.normalizedCode).timetrails;
   const section: Section = path.includes('/getting-started/') ? 'getting-started' : path.includes('/privacy/') ? 'privacy' : path.includes('/terms/') ? 'terms' : path.includes('/support/') ? 'support' : 'overview';
   const title = section === 'overview' ? t('tt.tagline') : `${appName} ${tabWord(t, section)}`;
   const desc = section === 'overview' ? t('tt.desc') : t(`tt.ui.desc.${section === 'getting-started' ? 'start' : section}`);
   return <>
     <SiteHeader brand={appName} subtitle={t('tt.ui.headerSub')} active={section === 'support' ? 'support' : 'apps'} />
     <main id="page-content" tabIndex={-1} className="product-page product-editorial product-timetrails"><div className="container product-editorial-inner">
-      <nav className="breadcrumbs" aria-label="breadcrumb"><a href={href('/')}>{t('home.nav.home')}</a><span aria-hidden="true">/</span><a href={href('/apps/')}>{t('nav.apps')}</a><span aria-hidden="true">/</span><span aria-current="page">{appName}</span></nav>
+      <nav className="breadcrumbs" aria-label={t('ui.breadcrumb')}><a href={href('/')}>{t('home.nav.home')}</a><span aria-hidden="true">/</span><a href={href('/apps/')}>{t('nav.apps')}</a><span aria-hidden="true">/</span><span aria-current="page">{appName}</span></nav>
       <section className={`product-intro${section === 'overview' ? ' product-intro-visual' : ''}`} data-enter>
         <div className="product-intro-copy">
           <p className="page-eyebrow">{timetrails.platformName} · {STORE}</p>
@@ -107,7 +104,7 @@ function FeedbackSection() {
 function ScreenshotGallery() {
   const { t, language } = useI18n();
   const lang = language.normalizedCode;
-  const appName = appNameFor(t);
+  const appName = productNames(language.normalizedCode).timetrails;
   const images = ['/apps/timetrails/shot-01.png', '/apps/timetrails/shot-04.png', '/apps/timetrails/shot-05.png', '/apps/timetrails/shot-06.png'];
   return <section className="product-section product-gallery"><div className="product-section-heading"><p className="page-eyebrow">{t('app.shots')}</p><h2>{t('tt.ui.galleryTitle')}</h2></div><div className="product-screen-grid product-screen-grid-four">{images.map((src, index) => <a href={src} target="_blank" rel="noreferrer" key={src}><img {...previewImage(src, '(max-width: 560px) 240px, (max-width: 820px) 40vw, 240px')} alt={`${appName} ${index === 0 ? 1 : index + 3}`} width={1080} height={2346} loading="lazy" /></a>)}</div>
     {(['duo', 'ipad'] as const).map(device => <details className="product-device-gallery" key={device} open={device === 'duo'}><summary>{device === 'duo' ? 'iPhone Duo' : 'iPad'}</summary><div className={`product-device-screens product-device-screens-${device}`}>{(['overview', 'globe'] as const).map(page => <a href={timeTrailsScreenshot(lang, page, device)} target="_blank" rel="noreferrer" key={page}><img {...previewImage(timeTrailsScreenshot(lang, page, device), '(max-width: 560px) calc(100vw - 40px), 520px', [480, 960])} alt={`${device === 'duo' ? 'iPhone Duo' : 'iPad'} · ${t(page === 'overview' ? 'tt.ui.insightsTitle' : 'tt.ui.planetTitle')}`} loading="lazy" width={device === 'duo' ? 2853 : 2064} height={device === 'duo' ? 2007 : 2752} /></a>)}</div></details>)}
@@ -116,7 +113,7 @@ function ScreenshotGallery() {
 
 function PageTabs({ active }: { active: Section }) {
   const { t, language } = useI18n();
-  return <nav className="product-navigation" aria-label={appNameFor(t)}>{(['overview', 'getting-started', 'privacy', 'terms', 'support'] as const).map(section => <a key={section} aria-current={active === section ? 'page' : undefined} href={localizedSiteHref(language.normalizedCode, `${BASE}${section === 'overview' ? '' : `${section}/`}`)}>{tabWord(t, section)}</a>)}<a href={gpxPreviewHref(language.normalizedCode)} lang={isChinesePreview(language.normalizedCode) ? 'zh-Hans' : 'en'} hrefLang={isChinesePreview(language.normalizedCode) ? 'zh-Hans' : 'en'}>{isChinesePreview(language.normalizedCode) ? '轨迹文件预览' : 'Track preview'}</a></nav>;
+  return <nav className="product-navigation" aria-label={productNames(language.normalizedCode).timetrails}>{(['overview', 'getting-started', 'privacy', 'terms', 'support'] as const).map(section => <a key={section} aria-current={active === section ? 'page' : undefined} href={localizedSiteHref(language.normalizedCode, `${BASE}${section === 'overview' ? '' : `${section}/`}`)}>{tabWord(t, section)}</a>)}<a href={gpxPreviewHref(language.normalizedCode)} lang={isChinesePreview(language.normalizedCode) ? 'zh-Hans' : 'en'} hrefLang={isChinesePreview(language.normalizedCode) ? 'zh-Hans' : 'en'}>{isChinesePreview(language.normalizedCode) ? '轨迹文件预览' : 'Track preview'}</a></nav>;
 }
 
 

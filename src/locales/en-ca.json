@@ -152,7 +152,7 @@
   "tt.guide.3.t": "Turn on backup when you need it",
   "tt.guide.3.b": "If you want to restore when switching devices or sync across multiple ones, turn on iCloud data backup yourself in settings; it's off by default.",
   "trace.tagline": "TraceApp: routes, distance and pace",
-  "trace.desc": "出行轨迹 TraceApp helps you record routes, mileage, speed, and pace, and stores your data in a local-first way. No account needed, with no third-party analytics or ad SDKs built in.",
+  "trace.desc": "TraceApp helps you record routes, mileage, speed, and pace, and stores your data in a local-first way. No account needed, with no third-party analytics or ad SDKs built in.",
   "trace.feat.0": "Record and display your travel routes",
   "trace.feat.1": "Mileage, speed, and pace statistics",
   "trace.feat.2": "Route playback and map visualization",

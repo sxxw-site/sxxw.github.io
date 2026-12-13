@@ -150,7 +150,7 @@
   "tt.guide.3.t": "Activa la copia de seguridad cuando la necesites",
   "tt.guide.3.b": "Si quieres recuperar tus datos al cambiar de dispositivo o sincronizar entre varios, activa tú mismo la copia de seguridad de iCloud en los ajustes; está desactivada de forma predeterminada.",
   "trace.tagline": "Registra cada trayecto y conserva el control.",
-  "trace.desc": "出行轨迹 TraceApp te ayuda a registrar rutas, kilómetros, velocidad y ritmo, y guarda los datos priorizando el almacenamiento local. Sin cuentas y sin SDK de estadísticas o publicidad de terceros integrados.",
+  "trace.desc": "TraceApp te ayuda a registrar rutas, kilómetros, velocidad y ritmo, y guarda los datos priorizando el almacenamiento local. Sin cuentas y sin SDK de estadísticas o publicidad de terceros integrados.",
   "trace.feat.0": "Registra y muestra tus rutas de viaje",
   "trace.feat.1": "Estadísticas de kilómetros, velocidad y ritmo",
   "trace.feat.2": "Reproducción de rutas y visualización en el mapa",

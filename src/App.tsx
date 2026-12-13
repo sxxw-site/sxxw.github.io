@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { productNames } from './i18n/productNames';
 import { normalizePath, routeFor } from './app/routes';
 import { pageMeta } from './app/meta';
+import { resolveFeedbackStrings } from './lib/feedback';
+import { resolveMigrateStrings } from './lib/migrate';
 import { useI18n } from './i18n/I18nProvider';
 import MemoriaPage from './pages/MemoriaPage';
 import TimeTrailsPage from './pages/TimeTrailsPage';
@@ -24,11 +27,11 @@ import { harborCopy } from './content/apps/harbor';
 import './styles/studio.css';
 
 const HOME_APPS = [
-  { id: 'memoria', name: '纪念日', platform: 'iOS · HarmonyOS', image: '/apps/memoria/ios/shot-01.png', width: 1080, height: 2346, href: '/apps/memoria/' },
-  { id: 'timetrails', name: '足迹-时光轨迹', platform: 'iPhone · iPad · Apple Watch', image: '', width: 1320, height: 2868, href: '/apps/timetrails/' },
-  { id: 'traceapp', name: '出行轨迹 TraceApp', platform: 'iPhone', image: '/apps/traceapp/shot-01.png', width: 392, height: 250, href: '/apps/traceapp/' },
-  { id: 'harbor', name: 'Harbor', platform: 'App Store · TestFlight · Mac DMG', image: '/apps/harbor/icon.png', width: 1024, height: 1024, href: '/apps/harbor/' },
-];
+  { id: 'memoria', platform: 'iOS · HarmonyOS', image: '/apps/memoria/ios/shot-01.png', width: 1080, height: 2346, href: '/apps/memoria/' },
+  { id: 'timetrails', platform: 'iPhone · iPad · Apple Watch', image: '', width: 1320, height: 2868, href: '/apps/timetrails/' },
+  { id: 'traceapp', platform: 'iPhone', image: '/apps/traceapp/shot-01.png', width: 392, height: 250, href: '/apps/traceapp/' },
+  { id: 'harbor', platform: 'App Store · TestFlight · Mac DMG', image: '/apps/harbor/icon.png', width: 1024, height: 1024, href: '/apps/harbor/' },
+] as const;
 
 function BrandMark() {
   return <img className="brand-logo" src="/apple-touch-icon.png" alt="" aria-hidden="true" width={36} height={36} />;
@@ -36,6 +39,7 @@ function BrandMark() {
 
 export default function App({ path }: { path?: string }) {
   const { language, t } = useI18n();
+  const names = productNames(language.normalizedCode);
   const harbor = harborCopy(language.normalizedCode);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuToggle = useRef<HTMLButtonElement>(null);
@@ -48,8 +52,10 @@ export default function App({ path }: { path?: string }) {
   useEffect(() => {
     // 非中文:用本地化 pageMeta 覆盖(与按语言预渲染的 <title> 一致);中文:用 routes.ts 的精修文案
     const localized = language.normalizedCode === 'zh-hans' ? null : pageMeta(pathname, t, language.normalizedCode);
-    document.title = localized?.title ?? route?.title ?? t('home.meta.title');
-    document.querySelector('meta[name="description"]')?.setAttribute('content', localized?.description ?? route?.description ?? t('home.meta.description'));
+    const utility = pathname === '/feedback/' ? resolveFeedbackStrings(language.normalizedCode)
+      : pathname === '/migrate/' ? resolveMigrateStrings(language.normalizedCode) : null;
+    document.title = utility?.title ?? localized?.title ?? route?.title ?? t('home.meta.title');
+    document.querySelector('meta[name="description"]')?.setAttribute('content', utility?.intro ?? localized?.description ?? route?.description ?? t('home.meta.description'));
   }, [route, t, language, pathname]);
 
   useEffect(() => {
@@ -120,11 +126,11 @@ export default function App({ path }: { path?: string }) {
 
   return <div className="studio-home">
     <header className="navbar"><div className="container nav-inner">
-      <a className="skip-link" href="#main">{language.normalizedCode.startsWith('zh') || language.normalizedCode === 'yue' ? '跳到正文' : 'Skip to content'}</a>
+      <a className="skip-link" href="#main">{t('ui.skipToContent')}</a>
       <a className="brand" href="#hero" aria-label={t('home.meta.title')} onClick={handleAnchorClick}><BrandMark /><span className="brand-text"><span className="cn">{t('home.common.company')}</span><span className="en">{t('home.brand.en')}</span></span></a>
       <span className="site-appearance-slot" data-appearance-slot><StyleSwitcher inHeader /></span>
       <button ref={menuToggle} className={`nav-toggle${isMenuOpen ? ' open' : ''}`} aria-label={t('home.nav.toggle')} aria-expanded={isMenuOpen} aria-controls="home-navigation" onClick={() => setIsMenuOpen((open) => !open)}><span className="bar" /><span className="bar" /><span className="bar" /></button>
-      <nav ref={navigation} id="home-navigation" className={`nav-menu${isMenuOpen ? ' open' : ''}`} aria-label={t('home.nav.toggle')}>
+      <nav ref={navigation} id="home-navigation" className={`nav-menu${isMenuOpen ? ' open' : ''}`} aria-label={t('ui.navigation')}>
         <a href={href('/apps/')} className="nav-link">{t('nav.apps')}</a><a href="#about" className="nav-link" onClick={handleAnchorClick}>{t('home.nav.about')}</a><a href={href('/support/')} className="nav-link">{t('nav.support')}</a><a href={href('/search/')} className="nav-link">{t('nav.search')}</a><LanguageSelect />
       </nav>
     </div></header>
@@ -151,7 +157,7 @@ export default function App({ path }: { path?: string }) {
           <div className="studio-section-head"><div><p className="studio-label">{t('nav.apps')}</p><h2 id="products-heading">{t('home.products.title')}</h2></div><p>{t('home.products.description')}</p></div>
           <div className="studio-product-grid">{HOME_APPS.map((app) => <article className={`studio-product studio-product-${app.id}`} key={app.id}>
             <a className="studio-product-image" href={href(app.href)} tabIndex={-1} aria-hidden="true"><img {...(app.id === 'traceapp' || app.id === 'harbor' ? { src: app.image } : previewImage(app.image || timeTrailsScreenshot(language.normalizedCode, 'globe'), '(max-width: 1023px) 112px, 126px'))} alt="" width={app.width} height={app.height} loading="lazy" /></a>
-            <div className="studio-product-body"><p className="studio-platform">{app.platform}</p><h3><a href={href(app.href)}>{app.id === 'timetrails' && language.normalizedCode.startsWith('en') ? 'TimeTrails' : app.name}<Arrow /></a></h3><p lang={app.id === 'harbor' ? harbor.lang : undefined}>{app.id === 'harbor' ? harbor.directoryDescription : t(`apps.${app.id}.desc`)}</p></div>
+            <div className="studio-product-body"><p className="studio-platform">{app.platform}</p><h3><a href={href(app.href)}>{names[app.id]}<Arrow /></a></h3><p lang={app.id === 'harbor' ? harbor.lang : undefined}>{app.id === 'harbor' ? harbor.directoryDescription : t(`apps.${app.id}.desc`)}</p></div>
           </article>)}</div>
         </div>
       </section>
@@ -179,6 +185,5 @@ function Arrow() {
 
 function RouteScaffold() {
   const { t, language } = useI18n();
-  const zh = language.normalizedCode.startsWith('zh') || language.normalizedCode === 'yue';
-  return <><SiteHeader /><main className="route-page" id="page-content" tabIndex={-1}><div className="container route-page-inner"><p className="page-eyebrow">404</p><h1 className="page-title">{zh ? '找不到这个页面' : 'Page not found'}</h1><p className="page-lead">{zh ? '链接可能已更新。你可以返回应用中心，或搜索要找的内容。' : 'The link may have changed. Browse the apps or search for the page you need.'}</p><div className="action-row"><a className="btn-primary" href={langHref(language.normalizedCode, '/apps/')}>{t('nav.apps')}</a><a className="btn-ghost" href={langHref(language.normalizedCode, '/search/')}>{t('nav.search')}</a></div></div></main><SiteFooter /></>;
+  return <><SiteHeader /><main className="route-page" id="page-content" tabIndex={-1}><div className="container route-page-inner"><p className="page-eyebrow">404</p><h1 className="page-title">{t('ui.notFound.title')}</h1><p className="page-lead">{t('ui.notFound.description')}</p><div className="action-row"><a className="btn-primary" href={langHref(language.normalizedCode, '/apps/')}>{t('nav.apps')}</a><a className="btn-ghost" href={langHref(language.normalizedCode, '/search/')}>{t('nav.search')}</a></div></div></main><SiteFooter /></>;
 }

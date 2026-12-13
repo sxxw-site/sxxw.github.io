@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
+import { productNames } from '../i18n/productNames';
 import { SiteHeader, SiteFooter } from '../components/SiteChrome';
 import { useI18n } from '../i18n/I18nProvider';
-import { FEEDBACK_APPS, FEEDBACK_CONTACTS_DEFAULT } from '../lib/feedback';
+import { FEEDBACK_APPS, FEEDBACK_CONTACTS_DEFAULT, resolveFeedbackStrings } from '../lib/feedback';
 import { localizedSiteHref } from '../lib/site-navigation';
 import { HARBOR_APP_STORE, HARBOR_BASE, HARBOR_CONTACT, harborCopy } from '../content/apps/harbor';
 import '../styles/service-pages.css';
@@ -47,15 +48,16 @@ function ChannelAction({ item, pending, copied, copyLabel, copiedLabel, fullLabe
 
 export default function SupportPage() {
   const { t, language } = useI18n();
+  const names = productNames(language.normalizedCode);
   const harbor = harborCopy(language.normalizedCode, 'support');
-  const zh = language.normalizedCode.startsWith('zh') || language.normalizedCode === 'yue';
+  const labels = resolveFeedbackStrings(language.normalizedCode);
   const href = (path: string) => localizedSiteHref(language.normalizedCode, path);
   const [copied, setCopied] = useState('');
   const [copyStatus, setCopyStatus] = useState('');
   const copyTimer = useRef<number>();
-  const copyLabel = zh ? '复制' : 'Copy';
-  const copiedLabel = zh ? '已复制' : 'Copied';
-  const technicalLabel = zh ? '各产品技术支持' : 'Product support';
+  const copyLabel = t('support.copy');
+  const copiedLabel = labels.copied;
+  const technicalLabel = t('support.byApp');
   const cc = FEEDBACK_CONTACTS_DEFAULT;
 
   useEffect(() => () => window.clearTimeout(copyTimer.current), []);
@@ -64,46 +66,46 @@ export default function SupportPage() {
     const ok = await copyText(text);
     window.clearTimeout(copyTimer.current);
     setCopied(ok ? text : '');
-    setCopyStatus(ok ? `${copiedLabel}：${text}` : zh ? '复制未完成，请手动复制上方联系信息。' : 'Could not copy. Please copy the contact details above manually.');
+    setCopyStatus(ok ? `${copiedLabel}${labels.colon}${text}` : t('support.copyError'));
     copyTimer.current = window.setTimeout(() => { setCopied(''); setCopyStatus(''); }, 2400);
   }
 
   const feedback: Channel[] = [
-    { name: t('support.g1.title'), desc: t('support.g1.feedback.desc'), meta: '纪念日 · TimeTrails · TraceApp', cta: zh ? '打开反馈页' : 'Open feedback', href: '/feedback/' },
+    { name: t('support.g1.title'), desc: t('support.g1.feedback.desc'), meta: `${names.memoria} · ${names.timetrails} · ${names.traceapp}`, cta: t('support.feedback'), href: '/feedback/' },
     { name: t('support.g1.email.name'), desc: t('support.g1.email.desc'), meta: 'house@sxxw.site', cta: t('support.g1.email.cta'), href: 'mailto:house@sxxw.site' },
   ];
   const community: Channel[] = [
-    { name: t('support.g3.wechat.name'), desc: t('support.g3.wechat.desc'), meta: cc.wechat?.id ?? 'TreeHouse', cta: t('support.g3.join'), copy: cc.wechat?.id, copyLabel: zh ? '复制微信号' : 'Copy WeChat ID' },
-    ...(cc.qq ?? []).map((group) => ({ name: t('support.g3.qq.name'), desc: t('support.g3.qq.desc'), meta: group.label, cta: t('support.g3.join'), href: group.joinUrl, copy: group.link ?? group.label, copyLabel: zh ? '复制加群链接' : 'Copy group link', full: group.full })),
+    { name: t('support.g3.wechat.name'), desc: t('support.g3.wechat.desc'), meta: cc.wechat?.id ?? 'TreeHouse', cta: t('support.g3.join'), copy: cc.wechat?.id, copyLabel: t('support.copyWeChat') },
+    ...(cc.qq ?? []).map((group) => ({ name: t('support.g3.qq.name'), desc: t('support.g3.qq.desc'), meta: group.label, cta: t('support.g3.join'), href: group.joinUrl, copy: group.link ?? group.label, copyLabel: t('support.copyGroup'), full: group.full })),
     { name: t('support.g3.tg.name'), desc: t('support.g3.tg.desc'), meta: 'TreeHouse Chat', cta: t('support.g3.join'), href: cc.telegram?.url },
   ];
   const products = [
-    { id: 'memoria', name: FEEDBACK_APPS.memoria.name, support: '/apps/memoria/support/', desc: t('mem.ui.desc.support').replace('{app}', FEEDBACK_APPS.memoria.name), guides: [{ label: 'iOS', href: '/apps/memoria/ios/getting-started/' }, { label: 'HarmonyOS', href: '/apps/memoria/harmony/getting-started/' }] },
-    { id: 'timetrails', name: FEEDBACK_APPS.timetrails.name, support: '/apps/timetrails/support/', desc: t('tt.ui.desc.support'), guides: [{ label: '', href: '/apps/timetrails/getting-started/' }] },
-    { id: 'traceapp', name: FEEDBACK_APPS.traceapp.name, support: '/apps/traceapp/support/', desc: t('trace.ui.desc.support'), guides: [{ label: '', href: '/apps/traceapp/getting-started/' }] },
+    { id: 'memoria', name: names.memoria, support: '/apps/memoria/support/', desc: t('mem.ui.desc.support').replace('{app}', names.memoria), guides: [{ label: 'iOS', href: '/apps/memoria/ios/getting-started/' }, { label: 'HarmonyOS', href: '/apps/memoria/harmony/getting-started/' }] },
+    { id: 'timetrails', name: names.timetrails, support: '/apps/timetrails/support/', desc: t('tt.ui.desc.support'), guides: [{ label: '', href: '/apps/timetrails/getting-started/' }] },
+    { id: 'traceapp', name: names.traceapp, support: '/apps/traceapp/support/', desc: t('trace.ui.desc.support'), guides: [{ label: '', href: '/apps/traceapp/getting-started/' }] },
     { id: 'harbor', name: 'Harbor', support: `${HARBOR_BASE}support/`, desc: harbor.meta.support.description, guides: [{ label: '', href: `${HARBOR_BASE}support/#setup` }] },
   ];
   const reviews: Channel[] = [
-    { name: '纪念日 · App Store', desc: 'iPhone · iPad · Apple Watch', meta: 'App Store', cta: t('support.g2.cta.write'), href: FEEDBACK_APPS.memoria.stores.appstore?.url },
-    { name: '纪念日 · Huawei AppGallery', desc: t('support.g2.memoria.huawei.platform'), meta: 'Huawei AppGallery', cta: t('support.g2.cta.goto'), href: FEEDBACK_APPS.memoria.stores.huawei?.url },
-    { name: '足迹-时光轨迹 · App Store', desc: 'iPhone · iPad · Apple Watch', meta: 'App Store', cta: t('support.g2.cta.write'), href: FEEDBACK_APPS.timetrails.stores.appstore?.url },
-    { name: '出行轨迹 TraceApp · App Store', desc: 'iPhone', meta: 'App Store', cta: t('support.g2.cta.write'), href: FEEDBACK_APPS.traceapp.stores.appstore?.url },
+    { name: `${names.memoria} · App Store`, desc: 'iPhone · iPad · Apple Watch', meta: 'App Store', cta: t('support.g2.cta.write'), href: FEEDBACK_APPS.memoria.stores.appstore?.url },
+    { name: `${names.memoria} · ${names.appGallery}`, desc: t('support.g2.memoria.huawei.platform'), meta: names.appGallery, cta: t('support.g2.cta.goto'), href: FEEDBACK_APPS.memoria.stores.huawei?.url },
+    { name: `${names.timetrails} · App Store`, desc: 'iPhone · iPad · Apple Watch', meta: 'App Store', cta: t('support.g2.cta.write'), href: FEEDBACK_APPS.timetrails.stores.appstore?.url },
+    { name: `${names.traceapp} · App Store`, desc: 'iPhone', meta: 'App Store', cta: t('support.g2.cta.write'), href: FEEDBACK_APPS.traceapp.stores.appstore?.url },
     { name: 'Harbor · App Store', desc: 'iPhone · iPad', meta: 'App Store', cta: t('support.g2.cta.write'), href: `${HARBOR_APP_STORE}?action=write-review` },
   ];
-  const action = (item: Channel) => <ChannelAction item={item} pending={t('support.pending')} copied={copied} copyLabel={copyLabel} copiedLabel={copiedLabel} fullLabel={zh ? '群已满' : 'Group full'} href={href} onCopy={onCopy} />;
+  const action = (item: Channel) => <ChannelAction item={item} pending={t('support.pending')} copied={copied} copyLabel={copyLabel} copiedLabel={copiedLabel} fullLabel={t('support.groupFull')} href={href} onCopy={onCopy} />;
   const foot = t('support.foot').split('house@sxxw.site');
 
   return <>
-    <SiteHeader active="support" subtitle="Support · Community" />
+    <SiteHeader active="support" subtitle={`${t('nav.support')} · ${labels.community}`} />
     <main className="service-page service-support" id="page-content" tabIndex={-1}><div className="container service-container">
       <header className="service-intro">
         <p className="page-eyebrow">{t('support.hero.eyebrow')}</p>
         <h1 className="page-title">{t('support.hero.title')}</h1>
         <p className="page-lead">{t('support.hero.desc')}</p>
-        <nav className="service-section-nav" aria-label={zh ? '服务目录' : 'Support directory'}>
+        <nav className="service-section-nav" aria-label={t('nav.support')}>
           <a href="#feedback">{t('support.g1.title')}<span aria-hidden="true">↓</span></a>
           <a href="#product-support">{technicalLabel}<span aria-hidden="true">↓</span></a>
-          <a href="#community">{zh ? '官方社群' : 'Community'}<span aria-hidden="true">↓</span></a>
+          <a href="#community">{labels.community}<span aria-hidden="true">↓</span></a>
         </nav>
       </header>
       <section className="service-section" id="feedback" aria-labelledby="feedback-title">
@@ -113,14 +115,14 @@ export default function SupportPage() {
         </article>)}</div>
       </section>
       <section className="service-section" id="product-support" aria-labelledby="product-support-title">
-        <header className="service-section-heading"><p className="service-section-number" aria-hidden="true">02</p><h2 id="product-support-title">{technicalLabel}</h2><p>{zh ? '按应用查看常见问题和使用指南。' : 'Find answers and getting-started guides for your app.'}</p></header>
+        <header className="service-section-heading"><p className="service-section-number" aria-hidden="true">02</p><h2 id="product-support-title">{technicalLabel}</h2><p>{t('support.byAppHelp')}</p></header>
         <div className="service-section-content">
           <div className="service-product-list">{products.map((product) => <article className="service-product" key={product.id}>
             <div><h3>{product.name}</h3><p lang={product.id === 'harbor' ? harbor.lang : undefined}>{product.desc}</p></div>
             <nav className="service-product-links" aria-label={`${product.name} · ${technicalLabel}`}>
               <a className="service-action" href={href(product.support)}>{t('app.tab.support')}<span aria-hidden="true">→</span></a>
               {product.guides.map((guide) => <a className="service-action" href={href(guide.href)} key={guide.href}>{guide.label && `${guide.label} · `}{t('app.tab.start')}<span aria-hidden="true">→</span></a>)}
-              <a className="service-action" href={product.id === 'harbor' ? `mailto:${HARBOR_CONTACT}?subject=Harbor%20support` : href(`/feedback/?app=${product.id}`)}>{zh ? '提交反馈' : 'Send feedback'}<span aria-hidden="true">→</span></a>
+              <a className="service-action" href={product.id === 'harbor' ? `mailto:${HARBOR_CONTACT}?subject=Harbor%20support` : href(`/feedback/?app=${product.id}`)}>{t('support.feedback')}<span aria-hidden="true">→</span></a>
             </nav>
           </article>)}</div>
           <div className="service-reviews"><h3>{t('support.g2.title')}</h3><p>{t('support.g2.note')}</p>

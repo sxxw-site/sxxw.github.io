@@ -11,6 +11,7 @@ import {
   DEFAULT_LANGUAGE,
   isRtl,
   languages,
+  matchLanguage,
   normalizeLanguageCode,
   type Dictionary,
   type Language,
@@ -46,11 +47,8 @@ function languageFor(code: string): Language {
 function browserLanguage(): string {
   const candidates = navigator.languages?.length > 0 ? navigator.languages : [navigator.language || DEFAULT_LANGUAGE];
   for (const candidate of candidates) {
-    const normalized = normalizeLanguageCode(candidate);
-    if (languages.some((language) => language.normalizedCode === normalized)) return normalized;
-    const base = normalized.split('-')[0];
-    const matchingLanguage = languages.find((language) => language.normalizedCode === base);
-    if (matchingLanguage) return matchingLanguage.normalizedCode;
+    const matchingLanguage = matchLanguage(candidate);
+    if (matchingLanguage) return matchingLanguage;
   }
   return DEFAULT_LANGUAGE;
 }

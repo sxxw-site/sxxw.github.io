@@ -1,3 +1,4 @@
+import { utilityLanguage } from '../i18n/config';
 import feedbackI18n from '../content/feedback.i18n.json';
 
 // 共用「意见反馈」文案（全站 40+ 语言）。App 通过 query 传入 lang，无则跟随中文站。
@@ -11,20 +12,8 @@ export interface FbStrings {
 export const FEEDBACK_I18N: Record<string, FbStrings> = feedbackI18n as Record<string, FbStrings>;
 export const FEEDBACK_FALLBACK: FbStrings = FEEDBACK_I18N['zh-hans'];
 
-// 旧式/别名代码 → 词条键
-const LANG_ALIAS: Record<string, string> = { iw: 'he', in: 'id', no: 'nb', nn: 'nb' };
-
-/** 由 App 传入的 lang（无则跟随中文站）解析反馈词条。 */
-export function resolveFeedbackStrings(fallbackLanguage = ''): FbStrings {
-  const requested = typeof window === 'undefined' ? '' : new URLSearchParams(window.location.search).get('lang');
-  const raw = (requested || fallbackLanguage).trim().replace(/_/g, '-').toLowerCase();
-  if (!raw) return FEEDBACK_FALLBACK;
-  if (raw.startsWith('zh') || raw === 'yue') {
-    return FEEDBACK_I18N[/hant|hk|tw|mo|yue/.test(raw) ? 'zh-hant' : 'zh-hans'];
-  }
-  const base = raw.split('-')[0];
-  const key = LANG_ALIAS[base] || base;
-  return FEEDBACK_I18N[key] || FEEDBACK_I18N['en'];
+export function resolveFeedbackStrings(language = ''): FbStrings {
+  return FEEDBACK_I18N[utilityLanguage(language)] ?? FEEDBACK_I18N.en;
 }
 
 /** 从 URL query（App 打开时带上）+ 浏览器 UA 收集诊断信息。SSR 时返回空。 */
@@ -82,7 +71,7 @@ export interface Contacts {
 }
 
 export interface FeedbackApp {
-  name: string;
+  id: 'memoria' | 'timetrails' | 'traceapp' | 'studio';
   email: string;
   stores: Partial<Record<StoreKey, StoreEntry>>;
   defaultStore: StoreKey;
@@ -91,7 +80,7 @@ export interface FeedbackApp {
 
 export const FEEDBACK_APPS: Record<string, FeedbackApp> = {
   memoria: {
-    name: '纪念日',
+    id: 'memoria',
     email: 'neverfall@foxmail.com',
     stores: {
       appstore: { name: 'App Store', url: 'https://apps.apple.com/app/id6760106574?action=write-review' },
@@ -100,13 +89,13 @@ export const FEEDBACK_APPS: Record<string, FeedbackApp> = {
     defaultStore: 'appstore',
   },
   timetrails: {
-    name: '足迹-时光轨迹',
+    id: 'timetrails',
     email: 'neverfall@foxmail.com',
     stores: { appstore: { name: 'App Store', url: 'https://apps.apple.com/app/id6752662508?action=write-review' } },
     defaultStore: 'appstore',
   },
   traceapp: {
-    name: '出行轨迹 TraceApp',
+    id: 'traceapp',
     email: 'flywithbug@163.com',
     stores: { appstore: { name: 'App Store', url: 'https://apps.apple.com/app/id1634761411?action=write-review' } },
     defaultStore: 'appstore',
@@ -131,7 +120,7 @@ export function contactsFor(app: FeedbackApp): Contacts {
 
 // 未识别到 app 时的通用兜底（不显示商店评价按钮）
 export const FEEDBACK_GENERIC: FeedbackApp = {
-  name: '树下小屋',
+  id: 'studio',
   email: 'house@sxxw.site',
   stores: {},
   defaultStore: 'appstore',

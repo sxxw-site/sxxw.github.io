@@ -16,7 +16,6 @@ export function SiteHeader({ brand, subtitle, active }: { brand?: string; subtit
   const toggle = useRef<HTMLButtonElement>(null);
   const navigation = useRef<HTMLElement>(null);
   const menuId = useId();
-  const zh = language.normalizedCode.startsWith('zh') || language.normalizedCode === 'yue';
   const links: Array<Link & { key: Section }> = [
     { key: 'apps', href: '/apps/', label: t('nav.apps') },
     { key: 'support', href: '/support/', label: t('nav.support') },
@@ -59,11 +58,11 @@ export function SiteHeader({ brand, subtitle, active }: { brand?: string; subtit
   }, [open]);
 
   return <header className="navbar site-header" ref={header}><div className="container nav-inner">
-    <a className="skip-link" href="#page-content">{zh ? '跳到正文' : 'Skip to content'}</a>
+    <a className="skip-link" href="#page-content">{t('ui.skipToContent')}</a>
     <a className="brand" href={href('/')} aria-label={t('home.common.company')}><img className="brand-logo" src="/apple-touch-icon.png" alt="" width={38} height={38} /><span className="brand-text"><span className="cn">{brand ?? t('home.common.company')}</span><span className="en">{subtitle ?? t('home.brand.en')}</span></span></a>
     <span className="site-appearance-slot" data-appearance-slot><StyleSwitcher inHeader /></span>
     <button className="site-menu-toggle" ref={toggle} type="button" aria-label={t('home.nav.toggle')} aria-expanded={open} aria-controls={menuId} onClick={() => setOpen((value) => !value)}><span /><span /></button>
-    <nav className={`site-header-nav${open ? ' is-open' : ''}`} id={menuId} ref={navigation} aria-label={zh ? '网站导航' : 'Site navigation'}>
+    <nav className={`site-header-nav${open ? ' is-open' : ''}`} id={menuId} ref={navigation} aria-label={t('ui.navigation')}>
       {links.map((link) => <a className="site-nav-link" href={href(link.href)} aria-current={active === link.key ? 'page' : undefined} onClick={() => setOpen(false)} key={link.key}>{link.label}</a>)}
       <LanguageSelect />
     </nav>
@@ -77,7 +76,7 @@ export function SiteFooter({ appName, links }: { appName?: string; links?: Link[
     { href: '/about/', label: t('home.nav.about') }, { href: '/contact/', label: t('home.nav.contact') },
   ];
   return <footer className="site-footer site-chrome-footer"><div className="container">
-    <div className="site-footer-top"><a className="brand" href={localizedSiteHref(language.normalizedCode, '/')}><img className="brand-logo" src="/apple-touch-icon.png" alt="" width={38} height={38} loading="lazy" /><span className="brand-text"><span className="cn">{appName ?? t('home.common.company')}</span><span className="en">{t('home.brand.en')}</span></span></a><nav className="site-footer-nav" aria-label={language.normalizedCode.startsWith('zh') ? '页脚导航' : 'Footer navigation'}>{footerLinks.map((link) => <a href={localizedSiteHref(language.normalizedCode, link.href)} key={link.href}>{link.label}</a>)}</nav></div>
+    <div className="site-footer-top"><a className="brand" href={localizedSiteHref(language.normalizedCode, '/')}><img className="brand-logo" src="/apple-touch-icon.png" alt="" width={38} height={38} loading="lazy" /><span className="brand-text"><span className="cn">{appName ?? t('home.common.company')}</span><span className="en">{t('home.brand.en')}</span></span></a><nav className="site-footer-nav" aria-label={t('ui.footerNavigation')}>{footerLinks.map((link) => <a href={localizedSiteHref(language.normalizedCode, link.href)} key={link.href}>{link.label}</a>)}</nav></div>
     <SiteLanguageLinks />
     <div className="site-footer-bottom"><p>{t('home.footer.legal')}</p><p>{t('home.common.city')}</p></div>
   </div></footer>;

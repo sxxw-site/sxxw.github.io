@@ -3,9 +3,9 @@ export const THEME_STORAGE_KEY = 'sxxw-theme';
 export const STYLE_CHANGE_EVENT = 'sxxw-style-change';
 
 export const STYLE_OPTIONS = [
-  { id: 'paper', name: '暖纸小屋', nameEn: 'Warm paper', summary: '暖橙配色与柔和边角', summaryEn: 'Warm accents and soft corners', colors: ['#f7f5ef', '#9b481f', '#29251f'], darkColors: ['#1c1b18', '#efac7e', '#f1ede4'] },
-  { id: 'minimal', name: '留白极简', nameEn: 'Minimal', summary: '黑白层次与居中布局', summaryEn: 'Neutral tones and a centered layout', colors: ['#ffffff', '#171917', '#f7f7f5'], darkColors: ['#141414', '#e7e7e7', '#303030'] },
-  { id: 'forest', name: '林间编辑', nameEn: 'Forest editorial', summary: '森林配色与目录排版', summaryEn: 'Forest tones and editorial type', colors: ['#f4f5ed', '#244d3f', '#dfe5d7'], darkColors: ['#14221b', '#afd19b', '#eaf0e6'] },
+  { id: 'paper', colors: ['#f7f5ef', '#9b481f', '#29251f'], darkColors: ['#1c1b18', '#efac7e', '#f1ede4'] },
+  { id: 'minimal', colors: ['#ffffff', '#171917', '#f7f7f5'], darkColors: ['#141414', '#e7e7e7', '#303030'] },
+  { id: 'forest', colors: ['#f4f5ed', '#244d3f', '#dfe5d7'], darkColors: ['#14221b', '#afd19b', '#eaf0e6'] },
 ] as const;
 
 export type SiteStyleId = typeof STYLE_OPTIONS[number]['id'];
