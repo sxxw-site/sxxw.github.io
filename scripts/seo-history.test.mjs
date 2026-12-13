@@ -71,6 +71,16 @@ test('search results are crawlable but excluded from indexing; untranslated lega
   }
 });
 
+test('TraceApp privacy advertises only its three translated policies', () => {
+  for (const [locale, target] of [['zh-hans', 'zh-hans'], ['zh-hant', 'zh-hant'], ['en', 'en'], ['zh-hk', 'zh-hant'], ['yue', 'zh-hant'], ['fr', 'en']]) {
+    const policy = indexingPolicy('/apps/traceapp/privacy/', locale);
+    assert.equal(policy.canonicalLanguage, target);
+    assert.equal(policy.index, locale === target);
+    assert.equal(policy.sitemap, locale === target);
+    assert.deepEqual(policy.alternateLanguages, ['zh-hans', 'zh-hant', 'en']);
+  }
+});
+
 test('Harbor indexes six authored product pages while support and legal retain only their real Chinese/English versions', () => {
   assert.deepEqual(HARBOR_DISCOVERY_LANGUAGES, ['zh-hans', 'en', 'ja', 'ko', 'fr', 'ar']);
   for (const language of HARBOR_DISCOVERY_LANGUAGES) {

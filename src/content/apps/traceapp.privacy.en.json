@@ -1,0 +1,62 @@
+{
+  "effectiveDate": "December 13, 2026",
+  "contactEmail": "flywithbug@gmail.com",
+  "intro": "This policy applies to TraceApp. By default, we store your routes on your device. We use our own service, TapTrail, to understand how people use the app. Analytics records never include routes, GPS coordinates or place names.",
+  "sections": [
+    {
+      "title": "Information we use",
+      "body": [
+        "With your permission, TraceApp uses Location Services to record and display routes, distances and speeds on your device. To show place names or nearby points of interest, the app may send the relevant coordinates to a map provider.",
+        "Optional motion data helps count steps and identify activities such as walking and running. We check network availability to tell you whether online maps or sync are available. This check does not include any of your content.",
+        "We do not collect account details, contacts, messages, call records, photo library content, microphone or camera data, advertising identifiers or other identifiers for advertising. We do not use third-party analytics, advertising or tracking services."
+      ]
+    },
+    {
+      "title": "Where your routes are stored",
+      "body": [
+        "Routes and related statistics stay in the app’s local storage by default. If you turn on iCloud sync, your data may sync across your devices. Apple provides and protects iCloud. We do not have access to your iCloud credentials or content.",
+        "We do not upload your routes, coordinates or other trip content to our servers."
+      ]
+    },
+    {
+      "title": "App usage analytics",
+      "body": [
+        "On iPhone (including iPhone Duo) and iPad, versions with TapTrail enable analytics by default when the app first becomes active in the foreground. A background location update alone does not start analytics. TapTrail does not run on Apple Watch or when you use the iPad app on a Mac.",
+        "Shanghai Shuxia Xiaowu Network Technology Co., Ltd. develops and operates TapTrail. We count opens and reinstalls and measure time in the foreground solely to understand usage and improve the app. We do not link these records to your identity, such as your name, phone number or account. We do not use them for ads or cross-app tracking.",
+        "We count an open each time the app enters the foreground and record the cumulative reinstall count when we detect a reinstall. When you leave the app, we save the foreground duration on your device and send it the next time you open the app. This duration includes idle time in the foreground and excludes background location recording.",
+        "TapTrail sends these records to our analytics service over HTTPS. Each record includes an app ID, a random identifier specific to this app on this device, a random event ID, the event type and time, the device platform and the app version.",
+        "To understand usage by region, your device asks IPinfo for the country or region associated with your public IP address. IPinfo sees the public IP address of the request. TapTrail reads only the country or region code and sends it with analytics records when available. Our service may also infer the code from the source IP address. This does not use location permission."
+      ]
+    },
+    {
+      "title": "Keeping and deleting analytics records",
+      "body": [
+        "TapTrail stores the random identifier, an installation marker and the reinstall count in the device keychain. These may remain after you delete the app. If TapTrail can read them when you reinstall, it uses the same identifier to link usage before and after the reinstall on that device.",
+        "Your device briefly stores pending records, retries after network failures and removes records once our service acknowledges them. When TapTrail processes its queue, it removes pending records older than 7 days. If you do not open the app for a long time, expired records may remain until the queue is processed again.",
+        "Our analytics service keeps detailed events for the most recent 90 calendar days. To avoid counting the same device as new more than once, we separately retain the app ID, random client ID and time of first receipt until we delete the relevant records or remove the app from the service.",
+        "There is no separate analytics switch in the app. Uninstalling does not delete records already sent. To object or request deletion, email us using the address below. Include the app name, platform and your request. You do not need to send routes or coordinates."
+      ]
+    },
+    {
+      "title": "Permissions and controls",
+      "body": [
+        "TraceApp uses location and motion information to record, display and replay routes and calculate distance and pace. It also provides network status notices and error diagnostics.",
+        "To change location access, go to Settings → Privacy & Security → Location Services → TraceApp. You can turn off motion access in Motion & Fitness and manage network access in Settings. Turning off a permission may disable features that depend on it. Other features remain available."
+      ]
+    },
+    {
+      "title": "Your rights and data security",
+      "body": [
+        "View your trip history in the app and use the system share sheet to export images or files where available. You can correct a trip by deleting the incorrect record and recording it again. You can delete individual records or all records. Deleting the app removes routes in its local storage. Manage or delete synced copies separately in iCloud.",
+        "iOS protects local data through app sandboxing. Apple protects iCloud data in transit and in storage."
+      ]
+    },
+    {
+      "title": "Children, sharing and updates",
+      "body": [
+        "TraceApp is for a general audience and is not directed to children aged 14 or younger. If you believe we have collected a child’s information without guardian consent, please contact us. We do not share personal information with third parties except as described here. Before activating new third-party services, we will update this policy, notify you prominently in the app and obtain your explicit consent.",
+        "We may revise this policy as features or regulations change. If a change could materially affect your rights, we will provide a prominent in-app notice or notify you by other reasonable means. Revisions take effect upon publication. If you disagree, you can stop using the app and uninstall it."
+      ]
+    }
+  ]
+}

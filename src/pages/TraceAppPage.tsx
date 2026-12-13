@@ -1,5 +1,7 @@
 import { productNames } from '../i18n/productNames';
 import traceapp from '../content/apps/traceapp.zh.json';
+import englishPolicy from '../content/apps/traceapp.privacy.en.json';
+import traditionalPolicy from '../content/apps/traceapp.privacy.zh-hant.json';
 import { SiteHeader, SiteFooter } from '../components/SiteChrome';
 import DocumentLayout from '../components/DocumentLayout';
 import { useI18n } from '../i18n/I18nProvider';
@@ -43,9 +45,23 @@ function TraceBody({ section }: { section: Section }) {
     <section className="product-section product-gallery"><div className="product-section-heading"><p className="page-eyebrow">{t('app.shots')}</p><h2>{t('trace.ui.galleryTitle')}</h2></div><div className="product-map-grid">{images.slice(1).map((src, index) => <a href={src} target="_blank" rel="noreferrer" key={src}><img {...previewImage(src, '(max-width: 560px) calc(100vw - 72px), (max-width: 820px) 40vw, 392px')} className={index === 1 ? 'product-map-small' : undefined} alt={`${appName} ${index + 2}`} width={index === 1 ? 294 : 392} height={index === 1 ? 216 : 250} loading="lazy" /></a>)}</div></section><TraceSupport />
   </>;
   if (section === 'getting-started') return <><section className="product-section product-guide"><h2>{t('trace.ui.guideTitle')}</h2><ol className="product-guide-list">{traceapp.guide.map((_, i) => <li key={i}><span className="product-step" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><div><h3>{t(`trace.guide.${i}.t`)}</h3><p>{t(`trace.guide.${i}.b`)}</p></div></li>)}</ol></section><TraceSupport /></>;
-  if (section === 'privacy' || section === 'terms') {
+  if (section === 'privacy') {
+    const code = language.normalizedCode;
+    const simplified = code === 'zh-hans';
+    const traditional = !simplified && (code.startsWith('zh-') || code === 'yue');
+    const lang = simplified ? 'zh-Hans' : traditional ? 'zh-Hant' : 'en';
+    const policy = simplified ? traceapp.privacy : traditional ? traditionalPolicy : englishPolicy;
+    const dateLabel = simplified || traditional ? '生效日期' : 'Effective';
+    const contact = simplified ? '联系我们' : traditional ? '聯絡我們' : 'Contact us';
+    return <DocumentLayout title={tabWord(t, section)} eyebrow={appName} contentLanguage={lang}
+      meta={<span lang={lang} data-traceapp-privacy="true">{dateLabel} {policy.effectiveDate} · {traceapp.platformName}</span>}
+      intro={policy.intro} sections={policy.sections}>
+      <h3>{contact}</h3><p><a href={`mailto:${policy.contactEmail}`}>{policy.contactEmail}</a></p>
+    </DocumentLayout>;
+  }
+  if (section === 'terms') {
     const document = traceapp[section];
-    return <DocumentLayout title={tabWord(t, section)} eyebrow={APP} meta={`生效日期：${document.effectiveDate} · 适用平台：${traceapp.platformName} · 应用名称：${APP}`} intro={'intro' in document ? document.intro : undefined} sections={document.sections}><h3>联系我们</h3><p>如有疑问，请联系：<a href={`mailto:${document.contactEmail}`}>{document.contactEmail}</a></p></DocumentLayout>;
+    return <DocumentLayout title={tabWord(t, section)} eyebrow={APP} meta={`生效日期：${document.effectiveDate} · 适用平台：${traceapp.platformName} · 应用名称：${APP}`} sections={document.sections}><h3>联系我们</h3><p>如有疑问，请联系：<a href={`mailto:${document.contactEmail}`}>{document.contactEmail}</a></p></DocumentLayout>;
   }
   return <><section className="product-section product-faq"><div className="product-section-heading"><p className="page-eyebrow">TraceApp</p><h2>{t('app.faq')}</h2><a href={href(`${BASE}getting-started/`)}>{t('app.cta.start')} <span aria-hidden="true">↗</span></a></div><div className="product-faq-list">{[0, 1, 2].map(i => <details key={i} open={i === 0}><summary>{t(`trace.ui.faq.${i}.q`)}</summary><p>{t(`trace.ui.faq.${i}.a`)}</p></details>)}</div></section><TraceSupport showFaq={false} /></>;
 }

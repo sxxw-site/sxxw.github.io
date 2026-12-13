@@ -8,7 +8,7 @@ export const HARBOR_BETA = 'https://testflight.apple.com/join/pmT8CR8S';
 export const HARBOR_APP_STORE = 'https://apps.apple.com/app/id6830230481';
 export const HARBOR_CONTACT = 'neverfall@foxmail.com';
 export const HARBOR_COMPANY = 'Shanghai Shuxia Xiaowu Network Technology Co., Ltd.';
-export const HARBOR_DATE = '2026-12-06';
+export const HARBOR_DATE = '2026-12-13';
 export const HARBOR_TERMS_DATE = '2026-12-06';
 export const APPLE_TESTFLIGHT_TERMS = 'https://www.apple.com/legal/internet-services/itunes/testflight/sren/terms.html';
 export type HarborSection = 'overview' | 'privacy' | 'terms' | 'support' | 'open-source';
@@ -51,7 +51,7 @@ const zh: Copy = {
     '查看下载进度、取消与重试；已完成的视频可在重启后离线播放。',
   ],
   privacyTitle: '连接和观看记录留在本机',
-  privacyNote: 'Harbor 无需注册专用账号，不含广告或分析 SDK。服务器密码保存在系统钥匙串。播放和下载直接连接你配置的服务器；TestFlight 的测试数据处理另有说明。',
+  privacyNote: 'Harbor 无需注册专用账号，无广告。接入自研 TapTrail 的版本会统计打开次数和前台使用时长，不采集媒体内容或观看记录。服务器密码保存在系统钥匙串。播放和下载直接连接你配置的服务器；TestFlight 的测试数据处理另有说明。',
   readPrivacy: '阅读隐私政策', setupTitle: '连接家中的 WebDAV',
   setup: [
     { title: '开启 NAS 的 WebDAV 服务', body: '让设备与 NAS 连接同一可互通的家庭网络。群晖可在套件中心启用 WebDAV Server，并给使用的账号视频文件夹读取权限。' },
@@ -75,19 +75,31 @@ const zh: Copy = {
   meta: {
     'open-source': { title: 'Harbor 开源组件｜VLC 对应源码、许可与重链接材料', description: '下载与 Harbor 指定版本对应的 VLCKit／libVLC 源码、修改、构建材料和许可，查阅替换及重链接步骤。Harbor 自有业务源码保持闭源。' },
     overview: { title: 'Harbor 官网｜NAS 视频播放、待播与离线下载', description: 'Harbor 是 iPhone、iPad 和 Mac 上的 WebDAV / HTTP 视频播放器，支持文件夹浏览、待播、续播与批量离线下载。查看 App Store、Mac 安装包、TestFlight 与使用帮助。' },
-    privacy: { title: 'Harbor 隐私政策｜本机数据、NAS 连接与下载', description: '查看 Harbor Apple 版及港湾播放器鸿蒙版的隐私政策，了解 NAS 连接、观看记录、下载和系统权限如何处理。' },
+    privacy: { title: 'Harbor 隐私政策｜本机数据、NAS 连接与下载', description: '查看 Harbor Apple 版及港湾播放器鸿蒙版的隐私政策，了解 NAS 连接、观看记录、下载、使用统计和系统权限如何处理。' },
     terms: { title: 'Harbor 使用条款｜应用与测试版使用说明', description: 'Harbor 的使用范围、用户媒体与服务器责任、测试版说明、功能限制及官方联系渠道。' },
     support: { title: 'Harbor 使用帮助｜连接 NAS、播放与离线下载', description: '设置 WebDAV 连接，排查局域网发现与播放问题，了解单文件与批量下载、重复提示、离线播放和本地删除。' },
   },
   privacy: {
-    intro: `本政策适用于 Apple 平台的 Harbor 应用，由 ${HARBOR_COMPANY} 提供。Harbor 是用户自行配置视频服务的播放器，当前版本不设置开发者账号，不展示广告，也不集成分析 SDK 或开发者自建遥测服务。`,
+    intro: `本政策适用于 Apple 平台的 Harbor 应用，由 ${HARBOR_COMPANY} 提供。Harbor 是用户自行配置视频服务的播放器，无需注册 Harbor 账号，不展示广告。接入我们自研 TapTrail 的版本会统计应用使用情况。`,
     sections: [
       { title: '本机保存的资料', body: ['服务器地址、显示名称、用户名、待播列表、连续播放设置和观看记录保存在设备的应用数据目录；服务器密码保存在系统钥匙串。当前版本不提供跨设备云同步。', '带临时令牌的视频链接可能作为待播、观看记录或下载记录的一部分保存在本机。Harbor 本身没有将资料库或私人视频上传给开发者的功能。设备系统的备份、诊断与恢复按系统设置处理。'] },
       { title: '局域网发现和服务器连接', body: ['经系统允许后，局域网发现使用 Bonjour 服务信息查找兼容设备，读取其名称、地址和服务端口，并检查 WebDAV 服务。发现阶段不使用保存的密码，不会替你登录 NAS。', '浏览、播放或下载时，Harbor 会直接请求你指定的服务器；启用认证时，会向该服务器提供所需登录信息。HTTP 不加密传输，适用于可信网络；HTTPS 使用系统证书验证，不提供无效证书绕过。', '服务器运营者可能记录 IP 地址、请求时间和访问文件等信息，其处理方式取决于该服务器。请仅配置你信任并有权访问的服务。'] },
       { title: 'Apple TV 投送', body: ['在支持投送的 iPhone 和 iPad 版本中，Harbor 使用局域网发现支持接收投送的 Apple TV。选择扫描电视上的配对二维码时，Harbor 会使用相机读取配对码。配对凭据保存在系统钥匙串，可以在应用中移除配对。', '当你主动投送时，Harbor 通过局域网 TLS 加密连接向已配对的电视临时发送媒体地址、标题和起播位置。若媒体需要 NAS 认证，也会临时发送所需的服务器地址和认证信息。电视直接从来源服务器读取媒体。'] },
       { title: '下载和存储', body: ['主动下载的视频保存在本设备应用数据目录。下载记录包含来源地址、标题、服务器标识、状态、进度与文件大小，来源链接可能包含临时令牌。下载目录标记为不参与云备份。', `完成的下载可离线播放。${zhDownloadBehavior}暂不支持 HLS / DASH 离线下载或设备间下载同步。`] },
       { title: '查看和删除数据', body: ['你可在应用中编辑或移除服务器、管理待播和清空观看记录。移除服务器会移除保存的连接和密码、关联的在线待播及观看记录，并取消相关未完成下载。', '已完成视频及下载来源记录不会随服务器移除而删除，需要在“本地视频”中单独删除。删除本地下载会移除副本、该下载记录及对应本地待播和观看记录，不会删除 NAS 原文件；已有在线记录需另行管理。', '不同列表可能各自保存同一带令牌链接。若希望完整移除，请分别检查待播、观看记录与下载。系统钥匙串可能按系统规则保留项目；建议在卸载应用前先移除保存的服务器连接。'] },
-      { title: 'TestFlight 测试和主动反馈', body: ['通过 TestFlight 使用测试版时，Apple 根据其 TestFlight 条款处理测试数据，包括自动向 Apple 和应用提供者提供崩溃日志与测试使用数据。这一平台行为不同于 Harbor 集成分析 SDK。', '你在 TestFlight 提交的文字、截图等反馈可能由 Apple 和开发者接收。你主动发送支持邮件时，我们会接收该邮件及附件，并将其用于处理反馈。请勿在反馈中包含服务器密码、完整带令牌链接或私人视频。'] },
+      { title: '应用打开、重装和前台使用时长', body: [
+        '在接入 TapTrail 的 iPhone、iPad、Mac 和 Apple TV 版本中，应用首次在前台激活时默认启动统计，每次进入前台记录一次打开。我们自行开发和运营 TapTrail，仅用这些信息了解使用情况、改进产品体验。我们不会将统计记录与姓名、手机号、账号等个人身份信息关联，也不会跨应用或网站追踪你。',
+        '应用退到后台时，TapTrail 在本机保存本次前台使用时长，下次进入前台时再尝试发送。计时包括应用在前台但没有操作的时间，不包含后台时间，也不需要定时发送心跳包。',
+        '设备通过 HTTPS 发送应用标识、随机客户端标识、随机事件编号、事件类型、发生时间、设备平台和应用版本。随机标识用于关联同一设备上本应用的事件。统计不包含服务器地址、登录凭据、媒体链接、文件名、播放内容或观看记录。',
+        'iPhone 和 iPad 版本在本机钥匙串中保存随机标识、安装标记和重装次数。删除应用后这些记录可能仍在。重装时若能读到原记录，应用会沿用标识并上报重装事件和累计重装次数。Mac 原生版和 Apple TV 版不记录重装。',
+        '为了解地区分布，设备会向 IPinfo 请求公网 IP 所属的国家或地区。IPinfo 会看到请求的公网 IP。TapTrail 只读取国家或地区代码，并在可用时随事件发送。我们的统计服务也可能根据请求来源 IP 补全该代码。此过程不使用定位权限或 GPS 坐标。',
+      ] },
+      { title: '统计记录的保存和删除', body: [
+        '上传失败的事件暂存在本机，网络恢复后会重试。服务端确认接收或确认重复后，设备会移除对应事件。处理队列时会清理超过 7 天的待发事件。长时间未打开应用时，过期事件可能保留至下次处理。',
+        '我们的服务以保留最近 90 个自然日的事件明细为目标，滚动清理较早记录。为避免重复计算新增设备，应用标识、随机客户端标识和首次接收时间单独保留，直至相应记录或该应用从统计服务中移除。',
+        `应用内没有单独的统计开关或手动清除统计缓存的入口。删除应用不会删除已发送的记录。如要提出异议、撤回此前给予的同意或申请删除统计数据，请写信至 ${HARBOR_CONTACT}，说明应用名称、平台及请求内容。请勿发送服务器密码或私人媒体。`,
+      ] },
+      { title: 'TestFlight 测试和主动反馈', body: ['通过 TestFlight 使用测试版时，Apple 根据其 TestFlight 条款处理测试数据，包括自动向 Apple 和应用提供者提供崩溃日志与测试使用数据。这部分测试数据与 TapTrail 统计分开处理。', '你在 TestFlight 提交的文字、截图等反馈可能由 Apple 和开发者接收。你主动发送支持邮件时，我们会接收该邮件及附件，并将其用于处理反馈。请勿在反馈中包含服务器密码、完整带令牌链接或私人视频。'] },
       { title: '政策更新与联系', body: [`本政策随当前功能提供，更新时会调整本页日期。有关隐私、设备数据管理或反馈的疑问，可联系 ${HARBOR_CONTACT}。`] },
     ],
   },
@@ -123,7 +135,7 @@ const en: Copy = {
     'Track downloads, cancel or retry. Play completed files offline after restarting Harbor.',
   ],
   privacyTitle: 'Connections and history stay on your device',
-  privacyNote: 'Harbor does not require a separate account and contains no ads or analytics SDK. Server passwords use the system Keychain. Playback and downloads connect directly to your server; TestFlight testing data is covered separately.',
+  privacyNote: 'Harbor does not require a separate account and shows no ads. Versions with our TapTrail SDK measure app opens and time in the foreground without collecting media or viewing history. Server passwords use the system Keychain. Playback and downloads connect directly to your server; TestFlight testing data is covered separately.',
   readPrivacy: 'Read the privacy policy', setupTitle: 'Connect your home WebDAV server',
   setup: [
     { title: 'Enable WebDAV on your NAS', body: 'Connect your device and NAS to the same reachable home network. On Synology, enable WebDAV Server in Package Center and give your account read access to the video folder.' },
@@ -147,19 +159,31 @@ const en: Copy = {
   meta: {
     'open-source': { title: 'Harbor open-source libraries | VLC sources, licences and relinking', description: 'Download version-matched VLC sources, patches, licences and Harbor relinking materials. Harbor application source remains proprietary.' },
     overview: { title: 'Harbor | NAS video playback, queues and offline downloads', description: 'Harbor plays WebDAV and HTTP video on iPhone, iPad and Mac, with queues, resume and batch offline downloads. Find the App Store app, Mac installer and TestFlight beta.' },
-    privacy: { title: 'Harbor privacy policy | Device data, servers and downloads', description: 'Read the Harbor privacy policies for Apple platforms and HarmonyOS, including NAS connections, watch history, downloads and system permissions.' },
+    privacy: { title: 'Harbor privacy policy | Device data, servers and downloads', description: 'Read the Harbor privacy policies for Apple platforms and HarmonyOS, including NAS connections, watch history, downloads, usage statistics and system permissions.' },
     terms: { title: 'Harbor terms | App use and beta information', description: 'Harbor’s purpose, your media and server responsibilities, beta availability, feature limits and official contact information.' },
     support: { title: 'Harbor support | WebDAV, playback and offline downloads', description: 'Set up your NAS connection and troubleshoot discovery, playback, downloads, duplicate notices, offline viewing and local deletion, including single-file and batch downloads.' },
   },
   privacy: {
-    intro: `This policy applies to Harbor on Apple platforms, provided by ${HARBOR_COMPANY} Harbor plays video from services you configure. The current app has no developer account, advertising, analytics SDK or developer-operated telemetry service.`,
+    intro: `This policy applies to Harbor on Apple platforms, provided by ${HARBOR_COMPANY} Harbor plays video from services you configure. You do not need a Harbor account. Harbor shows no ads. Versions that include our own TapTrail SDK collect usage statistics.`,
     sections: [
       { title: 'Data stored on your device', body: ['Server addresses, display names, usernames, queues, continuous-playback preferences and watch history are stored in the app’s data directory. Server passwords are stored in the system Keychain. Harbor currently provides no cloud sync between devices.', 'Links containing temporary tokens may be saved in queue, history or download records. Harbor itself has no feature that uploads your library or private videos to the developer. System backups, diagnostics and restoration are governed by your device settings.'] },
       { title: 'Local discovery and server requests', body: ['With system permission, discovery uses Bonjour service information to find compatible devices, read names, addresses and ports, and check WebDAV availability. Discovery does not use saved passwords or sign in to your NAS.', 'Browsing, playing and downloading send requests directly to the server you choose. Authentication provides the login information that server requires. HTTP traffic is unencrypted and intended for trusted networks. HTTPS uses system certificate validation; Harbor does not bypass invalid certificates.', 'Your server operator may log IP addresses, request times and accessed files. That operator controls its own data practices. Configure only services you trust and are authorised to access.'] },
       { title: 'Casting to Apple TV', body: ['On iPhone and iPad builds that support casting, Harbor uses the local network to find compatible Apple TV receivers. If you choose to scan the pairing QR code on your TV, Harbor uses the camera to read it. Pairing credentials are stored in the system Keychain. You can remove the pairing in the app.', 'When you choose to cast, Harbor temporarily sends the media address, title and starting playback position to the paired TV over an encrypted TLS connection on your local network. If the media requires NAS authentication, Harbor also temporarily sends the server address and the required credentials. The TV retrieves the media directly from the source server.'] },
       { title: 'Downloads and storage', body: ['Videos you download are stored in the app’s data directory on this device. Download records include the source address, title, server identifier, state, progress and file size. Source addresses may contain temporary tokens. The downloads directory is marked as excluded from cloud backup.', `Completed downloads can play offline. ${enDownloadBehavior} Offline HLS / DASH downloads and download sync between devices are unavailable.`] },
       { title: 'Viewing and deleting data', body: ['You can edit or remove servers, manage the queue and clear watch history. Removing a server removes its saved connection, password, related online queue and history entries, and cancels its unfinished downloads.', 'Completed videos and their download-source records remain after a server is removed. Delete them separately in Local Videos. Deleting a download removes its local copy, download record and matching local queue and history entries; it does not delete the NAS original. Existing online history is managed separately.', 'The same token-bearing link may be stored in several lists. To remove it fully, check the queue, history and downloads. Keychain items may persist according to system rules; remove saved server connections before uninstalling if you want those passwords cleared.'] },
-      { title: 'TestFlight and feedback you send', body: ['When you use a beta through TestFlight, Apple handles testing data under its TestFlight terms, including automatically providing crash logs and beta usage data to Apple and the application provider. This platform behaviour is separate from Harbor integrating an analytics SDK.', 'Feedback you submit in TestFlight, including text or screenshots, may reach Apple and the developer. If you email support, we receive your message and attachments and use them to handle your request. Please omit server passwords, complete token-bearing links and private videos.'] },
+      { title: 'App opens, reinstalls and time in the foreground', body: [
+        'On iPhone, iPad, Mac and Apple TV, versions with TapTrail start usage statistics by default on first foreground activation and count each foreground entry. We develop and operate TapTrail to understand usage and improve Harbor. We do not associate these records with names, phone numbers or personal accounts, or track you across apps or websites.',
+        'When Harbor moves to the background, TapTrail saves the time in the foreground on your device and tries to send it the next time you bring Harbor to the foreground. This includes idle time in the foreground and excludes time in the background. TapTrail measures this without sending periodic heartbeats.',
+        'The app uses HTTPS to send an app identifier, a random client identifier, a random event ID, event type, time, platform and app version. The client identifier connects events for this app on the same device. These events exclude server addresses, credentials, media URLs, filenames, media content and viewing history.',
+        'On iPhone and iPad, a random identifier, installation marker and reinstall count may remain in the device Keychain after deletion. When those records are available after a reinstall, the app reuses the identifier and reports the reinstall and cumulative count. The native Mac and Apple TV apps do not report reinstalls.',
+        'To understand regional usage, the app requests a country or region code from IPinfo, which sees the public IP address of the request. TapTrail reads only that code and includes it with events when available. Our service may also infer it from the source IP. This does not use location permissions or GPS coordinates.',
+      ] },
+      { title: 'Retention and deletion of statistics', body: [
+        'The app queues unsent events locally and retries failed deliveries. It removes each event when the service confirms receipt or a duplicate. It discards events older than seven days when processing the queue. If you stop opening the app, expired events may remain until the next such check.',
+        'We aim to keep detailed events for the most recent 90 calendar days and routinely remove older events. To avoid counting a device as new again, we keep the app ID, random client ID and first receipt time separately until the record or the app is removed from our service.',
+        `There is no separate analytics switch or manual queue clearing control. Deleting the app does not erase records already sent. To object, withdraw previously given consent or request deletion, email ${HARBOR_CONTACT} with the app name, platform and request. Do not include passwords or private media.`,
+      ] },
+      { title: 'TestFlight and feedback you send', body: ['When you use a beta through TestFlight, Apple handles testing data under its TestFlight terms, including automatically providing crash logs and beta usage data to Apple and the application provider. This is separate from TapTrail statistics.', 'Feedback you submit in TestFlight, including text or screenshots, may reach Apple and the developer. If you email support, we receive your message and attachments and use them to handle your request. Please omit server passwords, complete token-bearing links and private videos.'] },
       { title: 'Updates and contact', body: [`This policy describes the current app. The date on this page is updated when the policy changes. For privacy, device-data management or feedback enquiries, contact ${HARBOR_CONTACT}.`] },
     ],
   },

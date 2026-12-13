@@ -4,6 +4,7 @@ import { after, test } from 'node:test';
 import { createServer } from 'vite';
 
 const server = await createServer({
+  cacheDir: 'node_modules/.vite-site-localization',
   configFile: false, appType: 'custom', esbuild: { jsx: 'automatic' },
   optimizeDeps: { noDiscovery: true, entries: [] },
   server: { middlewareMode: true, hmr: false, ws: false, watch: null },
@@ -69,6 +70,62 @@ test('search, features and product titles avoid mixed scripts and repeated names
   assert.doesNotMatch(JSON.stringify(dictionary('ml')), /\p{Script=Kannada}/u);
   const en = dictionary('en');
   assert.equal(pageMeta('/apps/traceapp/', key => en[key], 'en').title, en['trace.tagline']);
+});
+
+test('TraceApp policy uses the requested language or the matching document fallback', () => {
+  for (const [language, bodyLang, phrase] of [
+    ['en', 'en', '90 calendar days'], ['fr', 'en', '90 calendar days'],
+    ['zh-hant', 'zh-Hant', '90 個日曆日'], ['zh-hk', 'zh-Hant', '90 個日曆日'],
+    ['zh-hans', 'zh-Hans', '90 个自然日'],
+  ]) {
+    const html = renderRoute('/apps/traceapp/privacy/', language, dictionary(language));
+    assert.ok(html.includes(`lang="${bodyLang}" data-traceapp-privacy="true"`), language);
+    assert.ok(html.includes(phrase), language);
+    assert.match(html, /TapTrail/);
+    assert.match(html, /IPinfo/);
+  }
+});
+
+test('Apple privacy pages describe TapTrail separately from other platforms', () => {
+  for (const [route, code] of [
+    ['/apps/harbor/privacy/', 'zh-hans'], ['/apps/harbor/privacy/', 'en'],
+    ['/apps/memoria/ios/privacy/', 'zh-hans'], ['/apps/timetrails/privacy/', 'zh-hans'],
+    ['/apps/traceapp/privacy/', 'zh-hans'],
+  ]) {
+    const html = renderRoute(route, code, dictionary(code));
+    const article = html.match(/<article\b[^>]*>([\s\S]*?)<\/article>/)?.[1];
+    assert.ok(article, `${route} ${code} missing policy`);
+    assert.match(article, /TapTrail/);
+    assert.match(article, /IPinfo/);
+    assert.match(article, code === 'en' ? /time in the foreground/i : /前台使用时长/, route);
+    if (!route.includes('traceapp')) {
+      assert.match(article, code === 'en' ? /heartbeat/i : /心跳/, route);
+    }
+    assert.match(article, /90 (?:个自然日|calendar days)/);
+    assert.doesNotMatch(article, /不集成分析 SDK|no developer account, advertising, analytics SDK/);
+    if (route.includes('timetrails')) assert.match(article, /Mac 上运行 iPad 版时，不启动 TapTrail/);
+    if (route.includes('traceapp')) {
+      assert.match(article, /iPhone（含 iPhone Duo）和 iPad/);
+      assert.match(article, /不包含轨迹、定位坐标/);
+      assert.match(article, /Apple Watch.*不启动 TapTrail/);
+    }
+  }
+  for (const code of ['zh-hans', 'en', 'fr', 'ja', 'ko', 'ar']) {
+    assert.match(renderRoute('/apps/harbor/', code, dictionary(code)), /TapTrail/, code);
+  }
+});
+
+test('HarmonyOS privacy pages describe foreground sessions separately from Apple analytics', () => {
+  for (const code of ['zh-hans', 'en']) {
+    const html = renderRoute('/apps/harbor/privacy/', code, dictionary(code));
+    const policy = html.match(/<article id="harmonyos"[^>]*>([\s\S]*?)<\/article>/)?.[1];
+    assert.ok(policy, code);
+    assert.match(policy, code === 'en' ? /time in the foreground/i : /前台使用时长/, code);
+    assert.doesNotMatch(policy, /IPinfo|app_reinstall/);
+  }
+  const memoria = renderRoute('/apps/memoria/harmony/privacy/', 'zh-hans', dictionary('zh-hans'));
+  assert.match(memoria, /你同意本政策后/);
+  assert.match(memoria, /前台使用时长（usage_session/);
 });
 
 test('Harbor keeps archived downloads in a closed static fallback without the old panels', () => {

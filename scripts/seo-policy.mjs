@@ -3,8 +3,18 @@ import { readFileSync } from 'node:fs';
 const DEFAULT_LANGUAGE = 'zh-hans';
 export const HARBOR_DISCOVERY_LANGUAGES = JSON.parse(readFileSync(new URL('../src/content/apps/harbor.discovery-languages.json', import.meta.url), 'utf8'));
 
-/** Legal documents are currently authored in Chinese in every UI language. */
+/** Only advertise the languages in which a document is actually available. */
 export function indexingPolicy(path, language) {
+  if (path === '/apps/traceapp/privacy/') {
+    const canonicalLanguage = language === DEFAULT_LANGUAGE ? DEFAULT_LANGUAGE
+      : language.startsWith('zh-') || language === 'yue' ? 'zh-hant' : 'en';
+    const authored = language === canonicalLanguage;
+    return {
+      index: authored, canonicalLanguage, alternates: authored, sitemap: authored,
+      alternateLanguages: [DEFAULT_LANGUAGE, 'zh-hant', 'en'],
+      contentLanguage: canonicalLanguage === DEFAULT_LANGUAGE ? 'zh-Hans' : canonicalLanguage === 'zh-hant' ? 'zh-Hant' : 'en',
+    };
+  }
   // The browser-local GPX tool is authored in Chinese and English only.
   // Other locale entrances remain usable without claiming translated content.
   if (path === '/apps/timetrails/gpx-preview/') {

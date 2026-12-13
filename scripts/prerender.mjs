@@ -13,6 +13,7 @@ const SITE = 'https://sxxw.site';
 const ORG_NAME = '上海树下小屋网络科技有限公司';
 const SUPPORT_EMAIL = 'house@sxxw.site';
 const DEFAULT_LANG = 'zh-hans';
+const memoriaHarmonyFeatures = JSON.parse(readFileSync('src/content/apps/memoria.zh.json', 'utf8')).harmony.features;
 const harborCaptures = JSON.parse(readFileSync('src/content/apps/harbor.screenshots.json', 'utf8'));
 const RTL = new Set(['ar', 'fa', 'he']);
 const APP_LANDING_PATHS = new Set(['/apps/timetrails/', '/apps/traceapp/', '/apps/memoria/ios/', '/apps/memoria/harmony/', '/apps/harbor/']);
@@ -234,9 +235,11 @@ function faqNode(path, dict, language) {
 
 function featureListFor(path, dict, language) {
   if (path === '/apps/harbor/') return ssr.harborCopy(language).features;
+  // Use the same list as MemoriaPage. Old dictionaries still include a retired offline-only claim.
+  if (path === '/apps/memoria/harmony/') return memoriaHarmonyFeatures.map((_, i) => dict[`mem.hm.feat.${i}`]).filter(Boolean);
   const pfx = path.startsWith('/apps/timetrails/') ? 'tt.feat.'
     : path.startsWith('/apps/traceapp/') ? 'trace.feat.'
-      : path.startsWith('/apps/memoria/') ? (path.includes('/harmony/') ? 'mem.hm.feat.' : 'mem.ios.feat.') : null;
+      : path.startsWith('/apps/memoria/ios/') ? 'mem.ios.feat.' : null;
   if (!pfx) return null;
   const out = [];
   for (let i = 0; i < 12; i++) { const v = dict[`${pfx}${i}`]; if (v) out.push(v); }

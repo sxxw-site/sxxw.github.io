@@ -59,7 +59,7 @@ export function pageMeta(pathname: string, t: T, language = 'zh-hans'): PageMeta
   }
   if (p.startsWith('/apps/traceapp/')) {
     const s = sectionOf(p);
-    const APP = s === 'privacy' || s === 'terms' ? traceapp.appName : names.traceapp;
+    const APP = s === 'terms' ? traceapp.appName : names.traceapp;
     return s === 'overview'
       ? { title: productTitle(APP, t('trace.tagline')), description: t('trace.desc') }
       : { title: `${APP} ${tab(t, s)}`, description: t(`trace.ui.desc.${seg(s)}`) };
@@ -70,10 +70,10 @@ export function pageMeta(pathname: string, t: T, language = 'zh-hans'): PageMeta
     const product = memoria[platform];
     const displayName = platform === 'harmony' ? names.memoriaHarmony : names.memoria;
     const name = p.includes('/privacy/') || p.includes('/terms/') ? product.displayName : displayName;
-    const cp = platform === 'ios' ? 'mem.ios' : 'mem.hm';
+    const description = platform === 'ios' ? t('mem.ios.desc') : t('mem.hm.tagline');
     const s = sectionOf(p);
     return s === 'overview'
-      ? { title: `${name}·${platform === 'ios' ? 'iOS' : 'HarmonyOS'}`, description: t(`${cp}.desc`) }
+      ? { title: `${name}·${platform === 'ios' ? 'iOS' : 'HarmonyOS'}`, description }
       : { title: `${name} ${tab(t, s)}`, description: t(`mem.ui.desc.${seg(s)}`).replace('{app}', name) };
   }
 
