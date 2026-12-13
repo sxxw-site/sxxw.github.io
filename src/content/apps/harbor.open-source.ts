@@ -47,9 +47,12 @@ type Delivery = {
 export const harborDelivery = deliveryData as Delivery;
 
 const zh = {
-  downloads: '版本对应的下载',
+  downloads: '源码与许可',
   variant: '播放库构建',
-  application: '对应 Harbor 版本',
+  application: 'Harbor 版本',
+  findBuild: '按构建号查找重链接材料',
+  otherBuilds: '其他构建',
+  fileDetails: '文件详情与 SHA-256',
   source: '下载 VLC 对应源码',
   sourceDetail: '含实际使用的库源码、Harbor 对库的补丁、构建脚本、版本清单与组件许可。',
   sourceManifest: '下载 VLC 源码清单',
@@ -57,7 +60,7 @@ const zh = {
   notices: '下载完整组件告知',
   noticesDetail: '所选播放构建的版权、许可证及第三方声明，与 App 内的组件告知一致。',
   relink: '应用重链接材料',
-  relinkGuide: '打开「关于 Harbor」，在下方找到与版本号和括号内的构建号都匹配的条目。iPhone 和 iPad 请选择 iOS，Mac 请选择 macOS。',
+  relinkGuide: '按「关于 Harbor」中的版本号和括号内的构建号选择材料。iPhone 和 iPad 选 iOS，Mac 选 macOS。',
   relinkMac: '下载 macOS 重链接材料',
   relinkIOS: '下载 iOS 重链接材料',
   relinkDetail: '含对应发行版的 Harbor 编译目标文件、资源及链接工具。应用目标文件保留独立许可，不包含 Harbor 业务源代码。',
@@ -88,7 +91,7 @@ const zh = {
   instructions: '组件许可与操作说明',
   requestNote: '如需索取匹配材料，只需说明 Harbor 版本、构建号和平台，免费提供。无需提交账号密码、私钥或私人媒体。',
   intro: 'Harbor 使用 VideoLAN 的 VLCKit／libVLC 和其依赖提供兼容播放。组件各自的版权与开源许可继续适用；Harbor 自有应用代码采用独立许可。',
-  versionNote: '这些材料只对应此处列明的应用及库版本，不代表所有历史 TestFlight 包都使用相同的播放库。',
+  versionNote: '仅适用于本页列出的构建。早期 TestFlight 版本可能使用其他播放库。',
   sections: [
     {
       title: '库源码、修改与构建',
@@ -140,9 +143,12 @@ const zh = {
 };
 
 const en: typeof zh = {
-  downloads: 'Version-matched downloads',
+  downloads: 'Sources and licences',
   variant: 'Playback library build',
-  application: 'Matching Harbor versions',
+  application: 'Harbor versions',
+  findBuild: 'Find relinking materials by build number',
+  otherBuilds: 'Other builds',
+  fileDetails: 'File details and SHA-256',
   source: 'Download VLC corresponding sources',
   sourceDetail: 'The libraries used, Harbor’s library patches, build scripts, version inventory and component licences.',
   sourceManifest: 'Download the VLC source manifest',
@@ -150,7 +156,7 @@ const en: typeof zh = {
   notices: 'Download complete component notices',
   noticesDetail: 'Copyright, licence and third-party notices for this playback build, matching the notices bundled in the app.',
   relink: 'Application relinking materials',
-  relinkGuide: 'Open About Harbor and check the version and the build number in parentheses. Match both numbers below. Choose iOS for iPhone and iPad, or macOS for Mac.',
+  relinkGuide: 'Match the version and build number in parentheses in About Harbor. Choose iOS for iPhone and iPad, or macOS for Mac.',
   relinkMac: 'Download macOS relinking materials',
   relinkIOS: 'Download iOS relinking materials',
   relinkDetail: 'The matching Harbor application object files, resources and linking tools. Application objects retain their separate licence; Harbor business source is not included.',
@@ -181,7 +187,7 @@ const en: typeof zh = {
   instructions: 'Component licences and instructions',
   requestNote: 'To request matching materials at no charge, identify your Harbor version, build and platform. No account password, private signing key or private media is required.',
   intro: 'Harbor uses VideoLAN’s VLCKit/libVLC and their dependencies for compatibility playback. Each component retains its copyright and open-source licence. Harbor’s own application code has a separate licence.',
-  versionNote: 'These materials match only the app and library versions listed here. Historical TestFlight builds may use different playback libraries.',
+  versionNote: 'These materials apply only to the builds listed here. Earlier TestFlight builds may use other playback libraries.',
   sections: [
     {
       title: 'Library sources, changes and builds',
