@@ -1,6 +1,6 @@
 import { HARBOR_CONTACT } from './harbor';
 
-export const HARBOR_HARMONYOS_PRIVACY_DATE = '2026-12-07';
+export const HARBOR_HARMONYOS_PRIVACY_DATE = '2026-12-13';
 
 const zh = {
   title: '港湾播放器（鸿蒙版）隐私政策',
@@ -21,11 +21,11 @@ const zh = {
       '本应用向鸿蒙系统媒体控制提供媒体标题、时长、播放进度和状态，用于通知栏、锁屏和耳机控制等系统入口。音频后台播放及视频画中画取决于设备和系统能力。',
     ] },
     { title: '系统权限', body: [
-      '网络权限（ohos.permission.INTERNET）用于发现和连接媒体源。持久化数据权限（ohos.permission.STORE_PERSISTENT_DATA）用于将可恢复的 NAS 连接资料保存到系统安全资产。后台运行权限（ohos.permission.KEEP_BACKGROUND_RUNNING）用于播放时申请系统媒体连续任务，支持音频后台播放和视频画中画。文件与字幕访问由系统文件选择器、分享和系统授权控制。',
+      '网络权限（ohos.permission.INTERNET）用于发现和连接媒体源，以及发送应用打开记录。持久化数据权限（ohos.permission.STORE_PERSISTENT_DATA）用于将可恢复的 NAS 连接资料保存到系统安全资产。后台运行权限（ohos.permission.KEEP_BACKGROUND_RUNNING）用于播放时申请系统媒体连续任务，支持音频后台播放和视频画中画。文件与字幕访问由系统文件选择器、分享和系统授权控制。',
     ] },
     { title: '存储、保留和对外提供', body: [
       '服务器密码保存在鸿蒙系统安全资产（Asset Store），不会写入本地资料库文件。连接资料和凭据可能在卸载后由系统保留，并在同一设备重新安装时恢复。本应用不使用这些资料进行跨设备同步。应用数据和本机媒体的系统备份与恢复遵循设备设置。',
-      '本应用不集成广告或分析 SDK，也不主动向开发者服务器上传您的资料库、私人媒体、NAS 登录信息或观看记录。播放和下载所需请求发送给您选定的服务器。系统提供文件、网络、播控和后台任务服务，并按其规则处理相关信息。',
+      '本应用不集成广告 SDK，也不主动向开发者服务器上传您的资料库、私人媒体、NAS 登录信息或观看记录。播放和下载所需请求发送给您选定的服务器。系统提供文件、网络、播控和后台任务服务，并按其规则处理相关信息。',
       '您主动发送支持邮件时，我们会接收您提供的邮箱、正文和附件，用于处理您的联系事项。请勿发送服务器密码、含访问令牌的完整链接或不必要的私人媒体。',
     ] },
     { title: '管理数据和行使权利', body: [
@@ -36,6 +36,11 @@ const zh = {
     { title: '未成年人保护与政策更新', body: [
       '未满十四周岁的用户请在监护人指导下阅读本政策，并在获得监护人同意后使用。监护人可以通过本页联系方式咨询或提出个人信息权利请求。',
       '我们会在本页公布政策更新及生效日期。依法需要重新取得同意时，我们会在开展相关信息处理前告知并征求同意。您可以在应用内「更多」→「隐私政策」随时查阅。',
+    ] },
+    { title: '移动版和电视版的使用统计', body: [
+      'Harbor 鸿蒙移动版和电视版启动时默认开启使用统计，两个版本分别统计。我们仅用这些数据了解使用情况、改进产品体验，不将其与您的个人身份关联。应用内没有单独的统计开关或手动清除统计缓存的入口。',
+      '我们自研的 TapTrail SDK 在应用进入前台时记录一次打开，用于统计新增、日活和打开次数。应用通过 HTTPS 发送随机安装标识、随机事件编号、打开时间、平台、应用版本和包名。我们的服务可根据请求的来源 IP 地址推断国家或地区。统计不包含媒体内容、文件名、服务器地址、登录信息或观看记录。',
+      'TapTrail 在本机暂存待发送的记录，服务端确认接收后自动清除对应记录，保留随机安装标识。发送失败时会重试。队列最多保留最近 200 条记录，入队或发送时会丢弃超过 7 天的记录。已发送的记录按最近 90 个自然日滚动清理。为避免重复计算新增，服务端保留安装标识和首次上报时间，直至删除对应数据或从统计服务移除本应用。',
     ] },
   ],
 };
@@ -59,11 +64,11 @@ const en = {
       'Harbor sends media titles, duration, position and playback state to system media controls used by notifications, the lock screen and headsets. Background audio and video picture-in-picture depend on your device and system capabilities.',
     ] },
     { title: 'System permissions', body: [
-      'Network access (ohos.permission.INTERNET) supports discovery and connections to media sources. Persistent storage access (ohos.permission.STORE_PERSISTENT_DATA) keeps recoverable NAS connection details in the system Asset Store. Background operation (ohos.permission.KEEP_BACKGROUND_RUNNING) allows the app to request a system continuous task while media is playing and supports background audio and picture-in-picture. Access to files and subtitles is controlled by the system picker, sharing and system authorization.',
+      'Network access (ohos.permission.INTERNET) lets Harbor discover and connect to media sources. Both the mobile and TV apps use this permission to send app open events. Persistent storage access (ohos.permission.STORE_PERSISTENT_DATA) keeps recoverable NAS connection details in the system Asset Store. Background operation (ohos.permission.KEEP_BACKGROUND_RUNNING) allows the app to request a system continuous task while media is playing and supports background audio and picture-in-picture. Access to files and subtitles is controlled by the system picker, sharing and system authorization.',
     ] },
     { title: 'Storage, retention and sharing', body: [
       'Harbor stores server passwords in the HarmonyOS Asset Store, outside the local library file. The system may keep connection details and credentials after uninstalling and restore them when Harbor is reinstalled on the same device. Harbor does not use these details for cross-device sync. The device settings govern backups and restore of app data and local media.',
-      'Harbor does not integrate advertising or analytics SDKs or proactively upload your library, private media, NAS credentials or watch history to the developer. Play and download requests go to the servers you choose. HarmonyOS provides the file, network, media-control and background task services and processes associated information under its own rules.',
+      'Harbor does not integrate advertising SDKs or proactively upload your library, private media, NAS credentials or watch history to the developer. Play and download requests go to the servers you choose. HarmonyOS provides the file, network, media-control and background task services and processes associated information under its own rules.',
       'If you email support, we receive the address, message and attachments you provide and use them to respond to your request. Please do not send server passwords, complete URLs that contain access tokens or unnecessary private media.',
     ] },
     { title: 'Managing data and exercising your rights', body: [
@@ -74,6 +79,11 @@ const en = {
     { title: 'Children and policy updates', body: [
       'Users under 14 should read this policy with a parent or guardian and use Harbor with their consent. Parents and guardians can use the contact on this page to ask questions or exercise personal information rights.',
       'We publish policy updates and their effective date on this page. Where the law requires renewed consent, we will inform you and ask for it before the relevant processing. To read the policy in the app, open More and select Privacy Policy.',
+    ] },
+    { title: 'Usage statistics on mobile devices and TVs', body: [
+      'Harbor for HarmonyOS collects usage statistics automatically at launch. We count mobile and TV usage separately. We use these data only to understand how people use Harbor and improve the app. We do not link them to your identity. The app has no separate switch for statistics or manual control to clear queued events.',
+      'Our TapTrail SDK records one app open each time Harbor enters the foreground. We use these events to count new installations, daily active installations and app opens. Harbor sends the random installation and event IDs, time, platform, app version and bundle name over HTTPS. Our service may infer the country or region from the source IP address. These statistics exclude media, file names, server addresses, credentials and watch history.',
+      'TapTrail stores pending events on your device and retries failed uploads. It removes events once our service confirms receipt and keeps the random installation ID. The queue holds up to 200 events. When adding or sending events, TapTrail discards records older than seven days. Our service keeps a rolling 90 calendar days of event details. To avoid counting the same installation twice, it retains the installation ID and first receipt time until the corresponding data or app is removed from the service.',
     ] },
   ],
 };
