@@ -37,7 +37,7 @@ export default function HarborOpenSourceContent({ language }: { language: string
 
     <section className="product-section harbor-delivery" id="relink">
       <div className="product-section-heading"><h2>{copy.relink}</h2></div>
-      <p className="harbor-delivery-note">{copy.relinkDetail}</p>
+      <p className="harbor-delivery-note">{copy.relinkGuide}</p>
       {harborDelivery.applicationBuilds.map((app) => {
         const files = availableRelinks.filter((file) => file.version === app.version && file.build === app.build);
         const version = `${app.version} (${app.build})`;
@@ -74,6 +74,7 @@ export default function HarborOpenSourceContent({ language }: { language: string
       <h3>{copy.references}</h3>
       <ul className="harbor-licence-links">
         <li><a href="/apps/harbor/open-source/LGPL-2.1.txt">{copy.lgpl}</a></li>
+        <li><a href="https://code.videolan.org/videolan/VLCKit" target="_blank" rel="noreferrer">{copy.vlckitProject}</a></li>
         <li><a href={`https://code.videolan.org/videolan/VLCKit/-/tree/${harborDelivery.vlckitCommit}`} target="_blank" rel="noreferrer">{copy.vlckit} · <code>{harborDelivery.vlckitCommit.slice(0, 8)}</code></a></li>
         <li><a href={`https://code.videolan.org/videolan/vlc/-/tree/${harborDelivery.libvlcCommit}`} target="_blank" rel="noreferrer">{copy.libvlc} · <code>{harborDelivery.libvlcCommit.slice(0, 8)}</code></a></li>
         <li><a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank" rel="noreferrer">{copy.apple}</a></li>
