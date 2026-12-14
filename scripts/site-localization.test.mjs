@@ -120,16 +120,18 @@ test('HarmonyOS privacy pages describe foreground sessions separately from Apple
     const html = renderRoute('/apps/harbor/privacy/', code, dictionary(code));
     const policy = html.match(/<article id="harmonyos"[^>]*>([\s\S]*?)<\/article>/)?.[1];
     assert.ok(policy, code);
-    assert.match(policy, /2026-12-14/, code);
-    assert.match(policy, code === 'en' ? /time in the foreground/i : /前台使用时长/, code);
-    assert.match(policy, /IPinfo/, code);
-    assert.ok(policy.includes('https://ipinfo.io/json'), code);
-    assert.match(policy, code === 'en' ? /public IP address/ : /公网 IP/, code);
-    assert.match(policy, /app_reinstall/, code);
+    const english = code === 'en';
+    assert.match(policy, /2026-12-15/, code);
+    assert.match(policy, english ? /off by default.*“Agree” or “Decline”/ : /默认关闭.*「同意」或「不同意」/, code);
+    assert.match(policy, english ? /withdraw consent.*Turn Off Usage Statistics.*Privacy Settings/ : /「隐私设置」.*「关闭使用统计」.*撤回同意/, code);
+    assert.match(policy, english ? /Playback remains available if you decline/ : /拒绝或撤回同意后，仍可正常播放/, code);
+    assert.match(policy, english ? /time in the foreground/i : /前台使用时长/, code);
+    assert.match(policy, english ? /source IP address/ : /请求来源 IP/, code);
+    assert.match(policy, english ? /200 pending events.*older than seven days/ : /最多 200 条待发送记录.*超过 7 天/, code);
+    assert.match(policy, english ? /clears the pending queue and the random client ID/ : /清理本机待发送队列及随机客户端标识/, code);
+    assert.match(policy, /90 (?:个自然日|calendar days)/, code);
     assert.match(policy, /Asset Store/, code);
-    assert.match(policy, code === 'en' ? /phones and tablets/i : /手机和平板/, code);
-    assert.match(policy, code === 'en' ? /TVs and 2-in-1 devices/ : /电视和二合一设备/, code);
-    assert.match(policy, code === 'en' ? /1,000 events or 2 MiB/ : /1000 条记录或 2 MiB/, code);
+    assert.doesNotMatch(policy, /IPinfo|app_reinstall|2 MiB/, code);
   }
   const memoria = renderRoute('/apps/memoria/harmony/privacy/', 'zh-hans', dictionary('zh-hans'));
   assert.match(memoria, /你同意本政策后/);
