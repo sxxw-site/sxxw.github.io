@@ -1,0 +1,4 @@
+interface:
+  display_name: "官网索引与迁移"
+  short_description: "核对多语言静态页面、站点地图与 TimeTrails 历史链接迁移"
+  default_prompt: "用 $sxxw-site-seo 验证旧导入指南链接能否保留查询参数并定位到正确的语言和锚点。"

@@ -7,7 +7,7 @@ Sitemap：https://sxxw.site/sitemap.xml
 公开内容与抓取
 - 公开页面按URL保持语言；显式lang参数及feedback/migrate的App语言流程保留。
 - 首页和页脚提供可抓取的中英文链接；产品页提供互指和真实使用说明。
-- 站内搜索noindex/follow；未翻译法律副本canonical归中文、不参与hreflang或sitemap。
+- 站内搜索使用 noindex,follow。法律页按 scripts/seo-policy.mjs 分产品处理。核对 TraceApp、Harbor 等页面的实际正文语言与 canonical，按策略生成互链和 sitemap。
 - 通用英文使用en，地区英文保持en-AU/CA/GB/IN。
 - sitemap-content-state.json记录语义指纹；lastmod仅随正文、元数据、内链、结构化事实更新。
 - 发布时一起提交生成的docs产物和docs/sitemap-content-state.json；历史读取Git HEAD，不要在只提交源码的流程中丢弃状态。
@@ -20,12 +20,11 @@ Sitemap：https://sxxw.site/sitemap.xml
 4. 两个字段均为公开所有权证明。不要写密码、OAuth access token、API secret或私钥。
 5. 重新构建发布后，所有者在平台完成验证，再提交上面的sitemap地址。
 6. Google URL Inspection检查英文产品URL的实时抓取、所选canonical、未收录原因，然后请求索引；无需重复请求。
-7. Bing查看URL Inspection、Sitemaps及IndexNow诊断；新增/实质更新发布后可执行npm run seo:submit，一次提交25个中英文重点URL。
+7. 在 Bing 查看 URL Inspection、Sitemaps 和 IndexNow 诊断。使用 npm run seo:submit -- --dry-run 本地预览目标。新增或实质更新的页面发布后，按授权用 npm run seo:submit 提交，默认列表见 scripts/submit-indexnow.mjs。
 8. IndexNow 200/202只是接收回执，不能当作收录/排名。Google通用网页不使用只支持职位/直播的Indexing API，也不调用已停用的sitemap ping。
 
 外部英语入口
-若可管理App Store Connect，把英文Marketing URL设为 https://sxxw.site/en/apps/timetrails/。
-当前英文App Store的Developer Website指向中文产品页；需要在外部账户修改，仓库发布不会自动更新。
+核对 App Store Connect 英文 Marketing URL 与 Developer Website 的实际落点。TimeTrails 英文产品页为 https://sxxw.site/en/apps/timetrails/。官网发布不会自动更新商店后台，修改需有相应授权。
 
 验收范围
 静态HTML、robots、sitemap、canonical、hreflang和浏览器语言行为可直接验证。

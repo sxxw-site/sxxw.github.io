@@ -1,8 +1,6 @@
-# sxxw.site 应用支持站：需求与架构基线
+# sxxw.site 应用支持站首版规划
 
-> 状态：设计已确认前，不迁移内容、不下线现有 GitHub Pages。  
-> 目标站点：`https://sxxw.site`  
-> 产品：Memoria · 拾忆、TimeTrails · 时光轨迹、TraceApp。
+> **历史方案，2026-08-17。** 本文保留三款应用初次整合时的产品描述、迁移设想和待核对事项。后续增加了 Harbor 和历史 TimeTrails 链接兼容。原文中的应用名称、隐私说明、上线顺序和下线计划仅用于追溯。当前维护按[项目指引](../AGENTS.md)、[路由表](../src/app/routes.ts)与[迁移清单](../scripts/legacy-timetrails-manifest.json)执行。
 
 ## 1. 目标与边界
 
@@ -16,7 +14,7 @@
 
 本次按“新版本”处理：不再为旧的 `memoria.sxxw.site`、`timetrails.sxxw.site`、`sxxw-site.github.io/sxxw-hub` 保留页面或 URL 兼容。下线指取消其 GitHub Pages 发布，仓库源代码保留，作为事实与历史资料来源。
 
-## 2. 已确认的产品事实
+## 2. 首版产品事实
 
 | 产品 | 展示名称 | 当前平台 | 数据与隐私定位 | 特殊要求 |
 | --- | --- | --- | --- | --- |
@@ -180,7 +178,7 @@ Memoria 的 iOS 与 HarmonyOS 页面只共用通用纪念日功能；所有涉�
 
 实施顺序固定为 **T1 → T2（Memoria）→ T3（TimeTrails）→ T4（TraceApp）→ T5 → T6 → T7**。每完成一个 App，都先完成其自身验证和提交，再开始下一个 App。
 
-## 9. 当前决策与待核对项
+## 9. 首版决策与待核对项
 
 - 已决策：统一入口为 `sxxw.site`；旧 Pages 不做 URL 兼容；Memoria 必须按 iOS/Harmony 分流。
 - 待核对：三个应用的正式商店链接、TraceApp 的正式中文展示名与支持邮箱、每份用户协议的生效日期与版本号。

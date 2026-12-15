@@ -1,22 +1,12 @@
-# 树下小屋 · 统一公告平台（Announcements）
+# 树下小屋应用公告
 
-全 App 共用的「App 内通知/公告」数据源。**纯静态、零成本**：数据是一个 JSON 文件，
-托管在本站（GitHub Pages / sxxw.site），App 端启动时拉取并本地过滤渲染。
+公告源为[静态 JSON](public/api/announcements/v1/feed.json)。站点构建将它复制到 `docs/`，部署后的[公开端点](https://sxxw.site/api/announcements/v1/feed.json)供客户端拉取和本地筛选。
 
-## 端点
+## 维护与发布
 
-```
-生产：https://sxxw.site/api/announcements/v1/feed.json
-文件：public/api/announcements/v1/feed.json   （构建时自动拷贝到 docs/，随 Pages 部署）
-```
-
-## 发布流程
-
-1. 编辑 `public/api/announcements/v1/feed.json`（新增/修改一条 `items`）。
-2. 提交并推送 `main` → GitHub Actions 自动构建部署。
-3. 几分钟后 App 端下次拉取即可见。回滚 = `git revert`。
-
-> 每次改动请顺手更新顶层的 `updatedAt`（ISO 8601 UTC）。
+1. 修改 `items`，保留已发布公告的 `id`，同步更新顶层 `updatedAt`（ISO 8601 UTC）。
+2. 在仓根运行 `python3 -m json.tool public/api/announcements/v1/feed.json` 检查语法，按下表核对字段、定向范围和语言。构建后对照发布目录中的同名文件。
+3. 已授权发布时，推送到 `main` 将触发 [Pages 工作流](.github/workflows/deploy-pages.yml)。部署完成后比对公开端点与源文件。各客户端的可见时间取决于拉取和缓存策略。需要回滚时恢复对应公告内容并重新验证和部署。
 
 ## 字段说明
 
@@ -38,7 +28,7 @@
 按当前语言 `L`：`title[L]` → 同基础语言（如 `zh-Hant` 回退 `zh-Hans`，`pt-BR`→`pt`）→ `en` → 映射里第一个可用值。
 只需内置这三种即可覆盖大多数场景，其余语言按需补。
 
-## 端侧行为约定（三端统一）
+## 端侧行为约定
 
 1. 启动时（或每 6–12h）拉取 `feed.json`，带 `ETag` / `If-None-Match` 省流量。
 2. 本地过滤：`apps` → `platforms` → `min/maxVersion` → `startAt/endAt` 时间窗。
@@ -46,7 +36,7 @@
 4. `dismissible` 的把 `id` 记入本地「不再提示」集合。
 5. **拉取失败用本地缓存兜底，绝不阻塞启动。**
 
-## 端侧模型契约（复制到各 App 仓库）
+## 端侧模型示例
 
 ### Swift（iOS / Memoria·TimeTrails·TraceApp）
 
@@ -80,7 +70,7 @@ func localized(_ m: [String: String], lang: String) -> String {
 }
 ```
 
-### ArkTS（HarmonyOS / 拾忆鸿蒙版）
+### ArkTS（HarmonyOS）
 
 ```typescript
 export interface Announcement {

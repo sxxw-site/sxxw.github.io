@@ -1,0 +1,4 @@
+interface:
+  display_name: "官网轨迹预览"
+  short_description: "排查浏览器轨迹文件导入、时间筛选、地图渲染与大文件性能"
+  default_prompt: "用 $sxxw-site-track-preview 检查连续筛选并移动地图时是否会显示过期的轨迹。"

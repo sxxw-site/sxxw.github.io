@@ -1,9 +1,8 @@
-# sxxw.site 网址统一清单
+# sxxw.site 首批应用网址迁移记录
 
-> 目标:iOS + 鸿蒙(华为)两端,各 app 的隐私/支持/官网网址全部统一到 `https://sxxw.site/apps/<app>/…`。
-> 下表所有 URL 均已验证返回 200。
+> **历史清单，2026-08-23。** 记录当时的仓库接入、后台待核对项和 URL 检查结果。原有勾选状态保留。现行页面以[路由表](../src/app/routes.ts)为准，商店后台和应用内地址需按目标版本另行核对。
 
-## ✅ A. 已在仓库改好(无需后台手填,发版/上传即生效)
+## A. 当时已调整的仓库位置
 
 | 位置 | 内容 | 生效方式 |
 |---|---|---|
@@ -13,9 +12,7 @@
 | TimeTrails 应用内 H5(`H5Route.swift`/关于页) | 隐私/支持/关于/引导→`/apps/timetrails/*` | **需重新编译发版** |
 | TraceApp 内置 `help.html`/`private_note.html` | 隐私/支持/官网→`/apps/traceapp/*` | **需重新编译发版** |
 
-> ⚠️ 提交注意:Memoria 仓库里另有一批已封板的 `harmonyOS/**` 功能改动(与网址无关),按需一起提交即可。
-
-## ☐ B. 需要你去各后台手动填写 / 核对
+## B. 后台核对事项
 
 ### App Store Connect(iOS)
 | App | 字段 | 应填 | ☐ |
@@ -43,7 +40,7 @@
 |---|---|---|---|
 | TraceApp | universalLink | **维持原样** `https://flywithbug.github.io/traceApp_about/`(按你要求不动) | ☐ |
 
-## 📋 C. 全 URL 速查(均 200)
+## C. 首批网址记录（当时返回 HTTP 200）
 
 **Memoria**
 - 官网 `https://sxxw.site/apps/memoria`

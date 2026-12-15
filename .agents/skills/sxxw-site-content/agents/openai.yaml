@@ -1,0 +1,4 @@
+interface:
+  display_name: "树下小屋官网内容"
+  short_description: "维护官网产品资料、支持和隐私文档，检查跨语言链接与正文回退"
+  default_prompt: "用 $sxxw-site-content 核对 TraceApp 隐私正文在繁中、英文和其他语言下的回退。"
