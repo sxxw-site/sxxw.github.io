@@ -21,7 +21,7 @@ const zh = {
       '本应用向鸿蒙系统媒体控制提供媒体标题、时长、播放进度和状态，用于通知栏、锁屏和耳机控制等系统入口。音频后台播放及视频画中画取决于设备和系统能力。',
     ] },
     { title: '系统权限', body: [
-      '网络权限（ohos.permission.INTERNET）用于发现和连接媒体源，以及在您同意后发送使用统计。移动版使用网络状态权限（ohos.permission.GET_NETWORK_INFO）检测下载时的网络中断和恢复。持久化数据权限（ohos.permission.STORE_PERSISTENT_DATA）用于将可恢复的 NAS 连接资料保存到系统安全资产。后台运行权限（ohos.permission.KEEP_BACKGROUND_RUNNING）用于播放时申请系统媒体连续任务，支持音频后台播放和视频画中画。文件与字幕访问由系统文件选择器、分享和系统授权控制。',
+      '网络权限（ohos.permission.INTERNET）用于发现和连接媒体源。您同意使用统计后，应用还会使用网络向 IPinfo 查询国家或地区代码，并向我们发送使用统计。移动版使用网络状态权限（ohos.permission.GET_NETWORK_INFO）检测下载时的网络中断和恢复。持久化数据权限（ohos.permission.STORE_PERSISTENT_DATA）用于将可恢复的 NAS 连接资料保存到系统安全资产。在支持的手机和平板上，您同意统计后，应用还会使用此权限保存第 8 节所述的安装信息。后台运行权限（ohos.permission.KEEP_BACKGROUND_RUNNING）用于播放时申请系统媒体连续任务，支持音频后台播放和视频画中画。文件与字幕访问由系统文件选择器、分享和系统授权控制。',
     ] },
     { title: '存储、保留和对外提供', body: [
       '服务器密码保存在鸿蒙系统安全资产（Asset Store），不会写入本地资料库文件。连接资料和凭据可能在卸载后由系统保留，并在同一设备重新安装时恢复。本应用不使用这些资料进行跨设备同步。应用数据和本机媒体的系统备份与恢复遵循设备设置。',
@@ -35,13 +35,15 @@ const zh = {
     ] },
     { title: '未成年人保护与政策更新', body: [
       '未满十四周岁的用户请在监护人指导下阅读本政策，并在获得监护人同意后使用。监护人可以通过本页联系方式咨询或提出个人信息权利请求。',
-      '我们会在本页公布政策更新及生效日期。依法需要重新取得同意时，我们会在开展相关信息处理前告知并征求同意。您可以在手机和平板的「更多」→「隐私设置」，或智慧屏的「关于 Harbor」→「隐私设置」随时查阅。',
+      '我们会在本页公布政策更新及生效日期。依法需要重新取得同意时，我们会在开展相关信息处理前告知并征求同意。您可以在移动版的「更多」→「隐私设置」或智慧屏的「关于 Harbor」→「隐私设置」中选择「阅读完整隐私政策」，随时查阅本政策。',
     ] },
     { title: '移动版和电视版的使用统计', body: [
-      '使用统计默认关闭。首次启动时，您可在隐私提示中选择「同意」或「不同意」。“同意”表示您允许应用收集和发送可选的使用统计。移动版和电视版分别统计，用于了解使用情况并改进应用。您可以随时在「隐私设置」中选择「关闭使用统计」来撤回同意。拒绝或撤回同意后，仍可正常播放。',
-      '启用统计后，我们自研的 TapTrail SDK 在前台开始统计时记录一次打开，之后每次回到前台时再记录一次，用于统计新增、日活和打开次数。应用退到后台时，TapTrail 暂停发送，在本机保存本次前台使用时长，下次进入前台再尝试发送。统计不计入后台播放时间，也不需要定时发送心跳包。应用通过 HTTPS 发送随机客户端标识、随机事件编号、事件类型、事件发生时间、平台、应用版本和包名。统计不包含媒体内容、文件名、服务器地址、登录信息或观看记录。',
-      '随机客户端标识保存在本机应用数据目录。统计服务器可根据请求来源 IP 判断大致国家或地区。此过程无需定位权限或 GPS 坐标。',
-      'TapTrail 在本机暂存最多 200 条待发送记录。加入队列或发送时会丢弃超过 7 天的记录，服务端确认接收后清除对应记录。撤回同意会停止统计收集和发送，并清理本机待发送队列及随机客户端标识。服务器滚动保留最近 90 个自然日的明细，并为统计新增保留随机客户端标识和首次上报时间，直至删除相应数据或从统计服务移除本应用。',
+      '使用统计默认关闭。首次启动时，您可以在隐私提示中选择「同意」或「不同意」。只有在您同意后，Harbor 才会收集和发送使用统计。移动版和电视版分别保存您的选择，分别统计。我们仅用这些信息了解使用情况和改进应用，不与您的个人身份关联。拒绝或撤回同意均不影响播放。',
+      '启用统计后，我们自研的 TapTrail SDK（0.3.0 版）在前台开始统计时记录一次打开，之后每次回到前台时再记录一次，用于统计新增、日活和打开次数。应用退到后台时，TapTrail 停止联网，将本次前台使用时长暂存在本机，下次进入前台再尝试发送。前台使用时长不包括后台播放时间。应用不发送周期性心跳包。TapTrail 通过 HTTPS 发送随机客户端标识、随机事件编号、事件类型、事件发生时间、平台、应用版本和包名。统计不包含媒体内容、文件名、服务器地址、登录信息或观看记录。',
+      '在支持的手机和平板上，TapTrail 将本应用的随机客户端标识、安装标记和累计重装次数保存在本机的系统安全资产（Asset Store）中，不跨设备同步。卸载后，这些信息可能仍保留在本机。在同一设备上重装后，如果您重新同意统计且能读到原有记录，TapTrail 会沿用原标识，记录重装事件（app_reinstall）并发送累计重装次数。电视和二合一设备仅在应用沙箱内保存随机标识，不统计重装。',
+      '为了解使用情况的地区分布，您同意统计后，应用在前台时会直接向 IPinfo（https://ipinfo.io/json）查询国家或地区。IPinfo 可看到请求的公网 IP 地址。TapTrail 仅读取返回的两位字母代码，并在可用时随事件发送给我们。查询最多等待 2 秒。查询失败时仍会发送事件，我们的服务也可根据请求的来源 IP 地址补全代码。此过程不使用定位权限或 GPS 坐标。',
+      'TapTrail 在本机暂存待发送的事件，队列上限为 1,000 条或 2 MiB，以先达到的限制为准。入队或发送时会丢弃超过 7 天的事件，收到服务器完整回执后清理对应记录。网络故障或回执不完整时，TapTrail 会在前台重试。服务器滚动保留最近 90 个自然日的事件明细。为避免重复计算新增，服务器保留随机客户端标识和首次上报时间，直至相应数据或应用从统计服务中移除。',
+      '您可以随时在「隐私设置」中选择「关闭使用统计」来撤回同意。TapTrail 随即停止收集、发送和重试，清理本机待发送的事件、随机客户端标识、安装标记和重装次数。若清理中断，应用会在下次启动或重新启用统计前重试清理。清理完成前，统计保持关闭。',
     ] },
   ],
 };
@@ -65,7 +67,7 @@ const en = {
       'Harbor sends media titles, duration, position and playback state to system media controls used by notifications, the lock screen and headsets. Background audio and video picture-in-picture depend on your device and system capabilities.',
     ] },
     { title: 'System permissions', body: [
-      'Network access (ohos.permission.INTERNET) lets Harbor discover and connect to media sources and send usage statistics if you opt in. The mobile app uses network status access (ohos.permission.GET_NETWORK_INFO) to detect connection loss and recovery during downloads. Harbor uses persistent storage access (ohos.permission.STORE_PERSISTENT_DATA) to keep recoverable NAS connection details in the system Asset Store. Background operation (ohos.permission.KEEP_BACKGROUND_RUNNING) allows the app to request a system continuous task while media is playing and supports background audio and picture-in-picture. Access to files and subtitles is controlled by the system picker, sharing and system authorization.',
+      'Network access (ohos.permission.INTERNET) lets Harbor discover and connect to media sources. If you agree to usage statistics, Harbor also uses network access to request a country or region code from IPinfo and send usage statistics to us. The mobile app uses network status access (ohos.permission.GET_NETWORK_INFO) to detect connection loss and recovery during downloads. Harbor uses persistent storage access (ohos.permission.STORE_PERSISTENT_DATA) to keep recoverable NAS connection details in the system Asset Store. On supported phones and tablets, it also uses this permission to retain the installation information described in section 8 if you agree to usage statistics. Background operation (ohos.permission.KEEP_BACKGROUND_RUNNING) allows the app to request a system continuous task while media is playing and supports background audio and picture-in-picture. Access to files and subtitles is controlled by the system picker, sharing and system authorization.',
     ] },
     { title: 'Storage, retention and sharing', body: [
       'Harbor stores server passwords in the HarmonyOS Asset Store, outside the local library file. The system may keep connection details and credentials after uninstalling and restore them when Harbor is reinstalled on the same device. Harbor does not use these details for cross-device sync. The device settings govern backups and restore of app data and local media.',
@@ -79,13 +81,15 @@ const en = {
     ] },
     { title: 'Children and policy updates', body: [
       'Users under 14 should read this policy with a parent or guardian and use Harbor with their consent. Parents and guardians can use the contact on this page to ask questions or exercise personal information rights.',
-      'We publish policy updates and their effective date on this page. Where the law requires renewed consent, we will inform you and ask for it before the relevant processing. To read the policy in the app, open More → Privacy Settings on phones and tablets or About Harbor → Privacy Settings on your TV.',
+      'We publish policy updates and their effective date on this page. Where the law requires renewed consent, we will inform you and ask for it before the relevant processing. To read this policy at any time, open More → Privacy Settings on mobile or About Harbor → Privacy Settings on TV and select Read the full Privacy Policy.',
     ] },
     { title: 'Usage statistics on mobile devices and TVs', body: [
-      'Usage statistics are off by default. On first launch, the privacy notice lets you choose “Agree” or “Decline”. Choosing “Agree” allows Harbor to collect and send optional usage statistics. We measure mobile and TV usage separately to understand usage and improve Harbor. To withdraw consent at any time, select Turn Off Usage Statistics in Privacy Settings. Playback remains available if you decline or withdraw consent.',
-      'Once usage statistics are enabled, our TapTrail SDK records an app open when it starts in the foreground and each time Harbor returns to the foreground. We use these events to count new and daily active clients and app opens. When Harbor moves to the background, TapTrail pauses uploads, saves the time in the foreground on your device and tries to send it when you next return. This excludes background playback and requires no periodic heartbeats. Harbor sends the random client and event IDs, event type and time, platform, app version and bundle name over HTTPS. These statistics exclude media, file names, server addresses, credentials and watch history.',
-      'TapTrail stores a random client ID in the app data directory. The statistics service may infer an approximate country or region from the source IP address. This process uses no location permissions or GPS coordinates.',
-      'TapTrail stores up to 200 pending events on your device. When adding or sending events, it discards records older than seven days. It removes events once our service confirms receipt. Withdrawing consent stops collection and uploads and clears the pending queue and the random client ID from your device. Our service keeps a rolling 90 calendar days of received event details. To count new clients, it retains the client ID and first receipt time until the corresponding data or app is removed from the service.',
+      'Usage statistics are off by default. On first launch, you can choose “Agree” or “Decline” in the privacy notice. Harbor collects and sends usage statistics only if you agree. The mobile and TV apps save your choices and measure usage separately. We use this information only to understand usage and improve Harbor. We do not link it to your personal identity. You can still play media if you decline or withdraw consent.',
+      'Once you agree, our TapTrail SDK (version 0.3.0) records an app open when it first starts collecting statistics in the foreground and each time Harbor returns to the foreground. We use these events to count new installations, daily active installations and app opens. When Harbor moves to the background, TapTrail stops network requests and saves the time spent in the foreground on your device. It tries to send that record when you next return. This excludes background playback time. Harbor sends no periodic heartbeats. TapTrail sends random client and event IDs, event type and time, platform, app version and bundle name over HTTPS. These statistics exclude media, file names, server addresses, credentials and watch history.',
+      'On supported phones and tablets, TapTrail stores a random client ID specific to Harbor, an installation marker and a running reinstall count in the HarmonyOS Asset Store on your device. These records do not sync across devices and may remain after uninstalling Harbor. After you reinstall Harbor on the same device, TapTrail reuses the original ID only if you agree again and it can read the saved records. It then records a reinstall event (app_reinstall) and sends the updated count. TVs and 2-in-1 devices keep the random ID only in the app sandbox and do not count reinstalls.',
+      'If you agree to usage statistics, Harbor requests a country or region code directly from IPinfo (https://ipinfo.io/json) while the app is in the foreground. IPinfo sees the public IP address of the request. TapTrail reads only the two-letter code and includes it with events when available. The lookup takes up to two seconds. If it fails, TapTrail still sends the events. Our service may infer the code from the source IP address. This process uses no location permissions or GPS coordinates.',
+      'TapTrail stores up to 1,000 pending events or 2 MiB on your device, whichever comes first. It discards records older than seven days when adding or sending events and removes records once the server sends a complete receipt. If the network fails or the receipt is incomplete, TapTrail retries while the app is in the foreground. Our service keeps a rolling 90 calendar days of event details. To avoid double counting, it retains the random client ID and first receipt time until the corresponding data or app is removed from the service.',
+      'To withdraw your consent at any time, choose Turn Off Usage Statistics in Privacy Settings. TapTrail stops collecting and sending events, cancels retries and clears pending events, the random client ID, the installation marker and the reinstall count from your device. If cleanup is interrupted, Harbor retries at the next launch or before you turn statistics back on. Statistics stay off until cleanup is complete.',
     ] },
   ],
 };
