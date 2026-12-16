@@ -8,6 +8,11 @@
   "releaseBase": "https://github.com/sxxw-site/sxxw.github.io/releases/download/harbor-vlc-3.7.3-20261116/",
   "applicationBuilds": [
     {
+      "version": "1.1.0",
+      "build": "612162239",
+      "offerIncluded": true
+    },
+    {
       "version": "1.0.0",
       "build": "612151248",
       "offerIncluded": true
@@ -301,12 +306,21 @@
   },
   "checksums": {
     "filename": "SHA256SUMS.txt",
-    "href": "https://github.com/sxxw-site/sxxw.github.io/releases/download/harbor-relink-1.0.0-612151248/SHA256SUMS.txt"
+    "href": "https://sxxw.site/apps/harbor/open-source/materials/612162239/SHA256SUMS.txt"
   },
   "relink": {
     "route": "LGPL-2.1-section-6a",
     "verified": true,
     "artifacts": [
+      {
+        "platform": "ios",
+        "version": "1.1.0",
+        "build": "612162239",
+        "filename": "Harbor-1.1.0-612162239-ios-relink-kit.tar.gz",
+        "bytes": 8695975,
+        "sha256": "e8a65600180ef200b397dabe7823cb207a8dc8da6dfe5ec184b3b92b22513824",
+        "href": "https://sxxw.site/apps/harbor/open-source/materials/612162239/Harbor-1.1.0-612162239-ios-relink-kit.tar.gz"
+      },
       {
         "platform": "ios",
         "version": "1.0.0",
