@@ -3,8 +3,7 @@
 .product-harbor .harbor-beta-note { max-width: 42em; margin: 24px 0 0; color: var(--text-dim); font-size: 14px; line-height: 1.8; }
 .product-harbor .harbor-mac-release { max-width: 42em; margin-top: 20px; color: var(--text-dim); font-size: 14px; line-height: 1.8; }
 .product-harbor .harbor-mac-release p { margin: 6px 0; }
-.product-harbor .harbor-mac-release summary { width: fit-content; min-height: 44px; display: flex; align-items: center; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
-.product-harbor .harbor-mac-release code { display: block; overflow-wrap: anywhere; font-size: 13px; }
+.product-harbor .harbor-mac-release a { text-decoration: underline; text-underline-offset: 4px; }
 .product-harbor .harbor-document-language-note { margin-block: 16px 0; color: var(--text-dim); font-size: 14px; line-height: 1.8; }
 .product-harbor[dir="rtl"] h1, .product-harbor[dir="rtl"] h2, .product-harbor[dir="rtl"] h3 { letter-spacing: normal; }
 .product-harbor .harbor-app-identity { display: grid; place-items: center; min-width: 0; padding: 48px; }
@@ -42,41 +41,7 @@
 }
 .studio-product-harbor .studio-product-image img { width: 160px; max-width: calc(100% - 48px); height: auto; border-radius: 24%; }
 
-.harbor-delivery { display: block; }
-.harbor-delivery-version { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin: 32px 0 24px; }
-.harbor-delivery-version dt, .harbor-download-meta dt { color: var(--text-dim); font-size: 13px; line-height: 1.6; }
-.harbor-delivery-version dd { margin: 8px 0 0; line-height: 1.8; }
-.harbor-delivery-version dd a { display: inline-block; min-height: 44px; padding-block: 4px; font-size: 14px; }
-.harbor-delivery summary { padding-block: 10px; min-height: 44px; line-height: 1.6; cursor: pointer; }
-.harbor-delivery summary:hover { color: var(--accent); }
-.harbor-delivery code { font-size: 0.86em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.harbor-delivery-note { max-width: 76ch; margin: 20px 0; color: var(--text-dim); font-size: 15px; line-height: 1.9; }
-.harbor-downloads { list-style: none; margin: 32px 0; padding: 0; }
-.harbor-download { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; column-gap: 24px; padding: 12px 0; border-top: 1px solid var(--hairline); }
-.harbor-download:last-child { border-bottom: 1px solid var(--hairline); }
-.harbor-download-link { display: inline-flex; justify-self: start; align-items: center; gap: 16px; min-height: 44px; color: var(--text-main); font-size: 20px; line-height: 1.5; text-decoration: none; }
-.harbor-download-link span { color: var(--accent); transition: transform 160ms ease; }
-.harbor-download-link:hover { color: var(--accent); }
-.harbor-download-link:hover span { transform: translate(2px, -2px); }
-.harbor-download summary { font-size: 15px; color: var(--text-dim); }
-.harbor-download p { margin: 8px 0 20px; font-size: 15px; line-height: 1.9; color: var(--text-dim); }
-.harbor-download-meta { display: grid; gap: 10px; margin: 0; max-width: 76ch; }
-.harbor-download-meta > div { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 16px; }
-.harbor-download-meta dd { min-width: 0; margin: 0; color: var(--text-main); font-size: 14px; line-height: 1.7; overflow-wrap: anywhere; }
-.harbor-licence-links { list-style: none; padding: 0; margin: 0; }
-.harbor-licence-links a { display: inline-flex; align-items: center; min-height: 44px; gap: 8px; line-height: 1.65; overflow-wrap: anywhere; }
-.harbor-licence-links code { font-size: 0.85em; }
-.harbor-build-picker { display: grid; gap: 8px; max-width: 400px; margin-bottom: 12px; color: var(--text-dim); font-size: 14px; }
-.harbor-build-picker select { width: 100%; min-width: 0; min-height: 44px; padding: 8px 12px; border: 1px solid var(--card-stroke); border-radius: var(--radius-md); background: var(--card-bg); color: var(--text-main); font-size: 16px; cursor: pointer; }
-.harbor-build-picker select:hover { border-color: var(--accent); }
-.harbor-relink-build > .harbor-delivery-note { margin-block: 0 12px; }
-.harbor-relink-build .harbor-downloads { margin: 0; }
-@media (max-width: 767px) {
-  .harbor-delivery-version, .harbor-download { grid-template-columns: minmax(0, 1fr); }
-  .harbor-download-link { font-size: 18px; }
-  .harbor-download-meta > div { grid-template-columns: minmax(0, 1fr); gap: 3px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .harbor-download-link span { transition: none; }
-  .harbor-download-link:hover span { transform: none; }
-}
+.harbor-licences p { margin: 0 0 16px; line-height: 1.9; }
+.harbor-licences h3 { margin: 28px 0 4px; font-size: 18px; }
+.harbor-licence-links { display: flex; flex-wrap: wrap; gap: 0 24px; list-style: none; padding: 0; margin: 0; }
+.harbor-licence-links a { display: inline-flex; align-items: center; min-height: 44px; }

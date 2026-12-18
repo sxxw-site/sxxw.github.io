@@ -15,6 +15,7 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "node --test scripts/*.test.mjs",
+    "check:harbor": "node scripts/check-harbor-pages.mjs",
     "seo:submit": "node scripts/submit-indexnow.mjs",
     "seo:check": "node --test scripts/legacy-timetrails.test.mjs scripts/legacy-timetrails-guides.test.mjs && node scripts/check-seo.mjs"
   },
@@ -35,6 +36,7 @@
     "@types/react-dom": "^18.3.1",
     "@types/sql.js": "^1.16.1",
     "@vitejs/plugin-react": "^4.3.4",
+    "parse5": "^7.3.0",
     "typescript": "^5.7.2",
     "vite": "^6.0.3"
   }

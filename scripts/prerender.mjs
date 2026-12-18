@@ -176,12 +176,10 @@ function appInfo(path, language = DEFAULT_LANG) {
   if (path.startsWith('/apps/timetrails/')) return { name: language.startsWith('en') ? 'TimeTrails' : '足迹-时光轨迹', alternateName: ['足迹', '时光轨迹', 'TimeTrails'], applicationCategory: 'TravelApplication', operatingSystem: 'iOS, iPadOS, watchOS', downloadUrl: 'https://apps.apple.com/app/id6752662508' };
   if (path.startsWith('/apps/traceapp/')) return { name: '出行轨迹 TraceApp', alternateName: ['出行轨迹', 'TraceApp'], applicationCategory: 'TravelApplication', operatingSystem: 'iOS, watchOS', downloadUrl: 'https://apps.apple.com/app/id1634761411' };
   if (path.startsWith('/apps/harbor/')) {
-    const mac = ssr.harborMacRelease;
     return {
       name: 'Harbor', applicationCategory: 'MultimediaApplication',
-      operatingSystem: mac ? 'iOS 17+, iPadOS 17+, macOS 14+ (Apple silicon, Intel)' : 'iOS 17+, iPadOS 17+, macOS 14+ (Apple silicon)',
-      softwareVersion: '0.0.1',
-      downloadUrl: mac ? [ssr.HARBOR_APP_STORE, mac.href] : ssr.HARBOR_APP_STORE,
+      operatingSystem: 'iOS 17+, iPadOS 17+, macOS 14+ (Apple silicon, Intel)',
+      downloadUrl: [ssr.HARBOR_APP_STORE, ssr.HARBOR_MAC_DOWNLOAD],
     };
   }
   return null;

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { after, test } from 'node:test';
 import { createServer } from 'vite';
 
@@ -15,7 +15,6 @@ const { languages, matchLanguage } = await server.ssrLoadModule('/src/i18n/confi
 const { renderRoute, pageMeta } = await server.ssrLoadModule('/src/entry-server.tsx');
 const { resolveFeedbackStrings } = await server.ssrLoadModule('/src/lib/feedback.ts');
 const { resolveMigrateStrings } = await server.ssrLoadModule('/src/lib/migrate.ts');
-const { harborDelivery } = await server.ssrLoadModule('/src/content/apps/harbor.open-source.ts');
 
 const dictionaries = new Map(languages.map(({ normalizedCode: code }) => [
   code, JSON.parse(readFileSync(new URL(`../src/locales/${code}.json`, import.meta.url), 'utf8')),
@@ -145,19 +144,40 @@ test('HarmonyOS privacy pages describe foreground sessions separately from Apple
   assert.match(memoria, /前台使用时长（usage_session/);
 });
 
-test('Harbor keeps archived downloads in a closed static fallback without the old panels', () => {
-  const files = [...harborDelivery.relink.artifacts,
-    ...harborDelivery.applicationBuilds.flatMap(build => Object.values(build.libraryMaterials ?? {}))];
-  for (const code of ['zh-hans', 'en', 'ar']) {
-    const html = renderRoute('/apps/harbor/open-source/', code, dictionary(code));
-    assert.doesNotMatch(html, /其他构建|实际验证范围|Other builds|Actual verification scope|harbor-other-builds/i);
-    const relink = html.split('id="relink">')[1].split('</section>')[0];
-    for (const file of files.filter(file => file.href)) {
-      assert.ok(relink.includes(file.href) && relink.includes(file.sha256), `${code} ${file.filename}`);
+test('Harbor links to the latest Mac installer and checksum in every language without embedding build details', () => {
+  const latest = 'https://github.com/harbor-oorg/harbor-releases/releases/latest/download/';
+  for (const { normalizedCode: code } of languages) {
+    const html = renderRoute('/apps/harbor/', code, dictionary(code));
+    const downloads = [...html.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>/g)]
+      .map(match => match[1]).filter(url => /\.dmg|SHA256SUMS\.txt/i.test(url));
+    assert.deepEqual(downloads, [latest + 'Harbor.dmg', latest + 'SHA256SUMS.txt'], code);
+    assert.ok(html.includes('href="https://apps.apple.com/app/id6830230481"'), code);
+    assert.match(html, /<p class="harbor-beta-note">[^<]*0\.0\.1[^<]*<\/p>/, code);
+    assert.ok(html.includes('href="https://testflight.apple.com/join/pmT8CR8S"'), code);
+    assert.doesNotMatch(html, /\b[a-f0-9]{64}\b|\d+(?:\.\d+)? MB|Harbor \d+\.\d+\.\d+ \(\d+\)/i, code);
+  }
+});
+
+test('Harbor serves the licence text without publishing build materials', () => {
+  const dir = new URL('../public/apps/harbor/open-source/', import.meta.url);
+  assert.deepEqual(readdirSync(dir).filter(name => !name.startsWith('.')), ['LGPL-2.1.txt']);
+  assert.match(readFileSync(new URL('LGPL-2.1.txt', dir), 'utf8'), /GNU LESSER GENERAL PUBLIC LICENSE\s+Version 2\.1/);
+});
+
+test('Harbor credits VideoLAN without linking releases in either document language', () => {
+  const artifacts = /\/materials\/|\/releases\b|\/\-\/tree\/|relink|重链接|SHA-?256|\.dmg\b|\.tar\.gz|harbor-build-picker|materials request/i;
+  for (const code of ['zh-hans', 'zh-hant', 'yue', 'en', 'fr', 'ar']) {
+    const dict = dictionary(code);
+    const route = '/apps/harbor/open-source/';
+    const html = renderRoute(route, code, dict);
+    const meta = pageMeta(route, key => dict[key], code);
+    assert.match(html, /href="\/apps\/harbor\/open-source\/LGPL-2\.1\.txt"/);
+    assert.match(html, /VideoLAN/);
+    assert.match(html, /VLCKit/);
+    assert.match(html, /libVLC/);
+    assert.match(html, code.startsWith('zh') || code === 'yue' ? /LGPL 2\.1 或更高版本/ : /LGPL 2\.1 or later/);
+    for (const content of [html, meta.title, meta.description, renderRoute('/apps/harbor/terms/', code, dict)]) {
+      assert.doesNotMatch(content, artifacts, code);
     }
-    const [latest, ...archive] = harborDelivery.applicationBuilds;
-    if (latest) assert.ok(relink.includes(`${latest.version} (${latest.build})`));
-    if (archive.length) assert.match(relink, /<details><summary>[^<]+<\/summary><details><summary>/);
-    assert.doesNotMatch(relink, /<details open/);
   }
 });

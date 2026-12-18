@@ -12,4 +12,5 @@
 
 - 按 [package.json](package.json) 使用 Node.js 20 或以上版本。从仓根运行 `npm run typecheck` 和相关 Node 测试。`npm test` 覆盖全部 `scripts/*.test.mjs`。
 - 页面、路由或预渲染变更按 [Vite 配置](vite.config.ts) 先保护 `docs/` 中的既有改动，再运行 `npm run build`。该命令清空输出目录、构建客户端和 SSR、执行[预渲染](scripts/prerender.mjs)。检查生成文件差异，用 `npm run preview -- --host 127.0.0.1` 验证实际路由和交互。涉及 SEO 时对本次产物运行 `npm run seo:check`，它会执行两套历史 URL 迁移测试和[产物检查](scripts/check-seo.mjs)。
+- `npm run seo:check` 已包含 [Harbor 页面检查](scripts/check-harbor-pages.mjs)。单独复查 FAQ、站内链接、锚点和语言回退时，运行 `npm run check:harbor` 检查现有 `docs/`，或用 `npm run check:harbor -- /path/to/docs` 指定构建目录。验证最新源码时先重新构建。
 - [Pages 工作流](.github/workflows/deploy-pages.yml)在推送到 `main` 时自动构建、测试并部署。推送前核对发布授权范围。`npm run seo:submit` 是单独的对外提交。只修改协作文档时检查链接与差异即可。

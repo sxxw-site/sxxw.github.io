@@ -3,6 +3,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { legacyTimeTrailsRedirects, legacyTimeTrailsScript } from './legacy-timetrails.mjs';
 import { LEGACY_IMPORT_FRAGMENT, legacyTimeTrailsGuideRedirects, legacyTimeTrailsGuideScript, legacyTimeTrailsGuideTargets } from './legacy-timetrails-guides.mjs';
+import { checkHarborPages } from './harbor-pages.mjs';
 import { assertHreflangAlternates, hreflangAlternates, splitHreflangPath } from './hreflang.mjs';
 
 const root = 'docs';
@@ -141,12 +142,15 @@ for (const locale of ['en', 'en-au', 'en-ca', 'en-gb', 'en-in']) {
 }
 assert.ok(pages.get(`${origin}/apps/timetrails/`).html.includes('href="/en/apps/timetrails/"'), 'Chinese product links to English product');
 assert.ok(pages.get(`${origin}/`).html.includes('href="/en/"'), 'Chinese home links to English home');
+const harbor = checkHarborPages({ root, origin, languageCatalog, readPage: url => pages.get(url)?.html });
+console.log(`Harbor checks passed: ${harbor.pages} pages, ${harbor.questions} FAQ entries, ${harbor.references} local references.`);
 const harborHeadings = {
   'zh-hans': '家中 NAS 的视频播放器', en: 'A video player for your home NAS',
   ja: '自宅の NAS 用動画プレーヤー', ko: '집 안의 NAS를 위한 동영상 플레이어',
   fr: 'Un lecteur vidéo pour votre NAS domestique', ar: 'مشغّل فيديو لجهاز NAS المنزلي',
 };
 const harborLanguageTags = ['zh-Hans', 'en', 'ja', 'ko', 'fr', 'ar', 'x-default'];
+const harborLatest = 'https://github.com/harbor-oorg/harbor-releases/releases/latest/download/';
 const harborOgLocales = { 'zh-Hans': 'zh_CN', en: 'en_US', ja: 'ja_JP', ko: 'ko_KR', fr: 'fr_FR', ar: 'ar_EG' };
 for (const [url, page] of pages) {
   if (!new URL(url).pathname.includes('/apps/harbor/')) continue;
@@ -165,10 +169,12 @@ for (const [locale, heading] of Object.entries(harborHeadings)) {
   assert.ok(main.includes(`<h1 class="page-title">${heading}</h1>`), `Harbor real localized heading: ${locale}`);
   assert.ok(/<a\b[^>]*class="btn-primary"[^>]*href="https:\/\/apps\.apple\.com\/app\/id6830230481"/.test(main), `Harbor primary download is the released iPhone/iPad app: ${locale}`);
   assert.ok(main.includes('href="https://testflight.apple.com/join/pmT8CR8S"'), `Harbor retains its beta entry: ${locale}`);
+  assert.ok(main.includes(`href="${harborLatest}Harbor.dmg"`), `Harbor latest Mac download: ${locale}`);
+  assert.ok(main.includes(`href="${harborLatest}SHA256SUMS.txt"`), `Harbor latest Mac checksums: ${locale}`);
   const appSchema = JSON.parse(page.html.match(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/)[1])
     .find((node) => node['@type'] === 'SoftwareApplication');
-  assert.equal(appSchema.softwareVersion, '0.0.1', `Harbor schema describes the released version: ${locale}`);
-  assert.ok([appSchema.downloadUrl].flat().includes('https://apps.apple.com/app/id6830230481'), `Harbor schema includes the official store: ${locale}`);
+  assert.ok(!Object.hasOwn(appSchema, 'softwareVersion'), `Harbor App Store and Mac releases have independent versions: ${locale}`);
+  assert.deepEqual(appSchema.downloadUrl, ['https://apps.apple.com/app/id6830230481', harborLatest + 'Harbor.dmg'], `Harbor schema matches the App Store and latest Mac downloads: ${locale}`);
   assert.equal(attr(main.match(/<main\b[^>]*>/)?.[0] ?? '', 'lang'), locale === 'zh-hans' ? 'zh-Hans' : locale, `Harbor content language: ${locale}`);
   if (['ja', 'ko', 'fr', 'ar'].includes(locale)) {
     assert.equal((main.match(new RegExp(`src="/apps/harbor/${locale}/`, 'g')) ?? []).length, 3, `Harbor uses three genuine localized screenshots: ${locale}`);
@@ -176,14 +182,6 @@ for (const [locale, heading] of Object.entries(harborHeadings)) {
     assert.ok(main.includes('href="/en/apps/harbor/privacy/"'), `Harbor links to the actual English legal document: ${locale}`);
   }
   if (locale === 'ar') assert.equal(attr(main.match(/<main\b[^>]*>/)?.[0] ?? '', 'dir'), 'rtl', 'Harbor Arabic content reads right to left');
-  for (const section of ['privacy', 'terms', 'support', 'open-source']) {
-    const document = pages.get(`${origin}${prefix}/apps/harbor/${section}/`);
-    const realPrefix = locale === 'zh-hans' ? '' : '/en';
-    assert.equal(document.canonical, `${origin}${realPrefix}/apps/harbor/${section}/`, `Harbor document canonical: ${locale}/${section}`);
-    assert.equal(document.index, ['zh-hans', 'en'].includes(locale), `Harbor does not index untranslated documents: ${locale}/${section}`);
-    const schema = JSON.parse(document.html.match(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/)[1]);
-    assert.equal(schema.find((node) => node['@type'] === 'WebPage').inLanguage, locale === 'zh-hans' ? 'zh-Hans' : 'en', `Harbor legal/support schema uses its actual body language: ${locale}/${section}`);
-  }
 }
 // The GPX preview has two authored bodies; UI locale fallbacks must remain
 // usable without entering the sitemap or claiming untranslated alternatives.

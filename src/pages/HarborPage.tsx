@@ -10,7 +10,7 @@ import {
   HARBOR_CONTACT, HARBOR_DATE, HARBOR_TERMS_DATE, harborCopy, harborSection, type HarborSection,
 } from '../content/apps/harbor';
 import captures from '../content/apps/harbor.screenshots.json';
-import { harborMacCopy, harborMacRelease } from '../content/apps/harbor.mac';
+import { HARBOR_MAC_CHECKSUMS, HARBOR_MAC_DOWNLOAD, harborMacCopy } from '../content/apps/harbor.mac';
 import { HARBOR_HARMONYOS_PRIVACY_DATE, harborHarmonyosPrivacy } from '../content/apps/harbor.harmonyos-privacy';
 import '../styles/product-pages.css';
 import '../styles/harbor-pages.css';
@@ -27,8 +27,8 @@ export default function HarborPage({ path }: { path: string }) {
   const macCopy = harborMacCopy(copy.lang);
   const href = (target: string) => localizedSiteHref(language.normalizedCode, target);
   const pathFor = (target: HarborSection) => `${HARBOR_BASE}${target === 'overview' ? '' : `${target}/`}`;
-  const sectionHref = (target: HarborSection, hash = '') => localizedSiteHref(
-    target === 'overview' ? language.normalizedCode : copy.lang === 'zh-Hans' ? 'zh-hans' : 'en', `${pathFor(target)}${hash}`,
+  const sectionHref = (target: HarborSection) => localizedSiteHref(
+    target === 'overview' ? language.normalizedCode : copy.lang === 'zh-Hans' ? 'zh-hans' : 'en', pathFor(target),
   );
   const legal = section === 'privacy' || section === 'terms' ? copy[section] : null;
   const harmonyPrivacy = section === 'privacy' ? harborHarmonyosPrivacy(copy.lang) : null;
@@ -40,7 +40,7 @@ export default function HarborPage({ path }: { path: string }) {
       document.getElementById(anchor)?.scrollIntoView();
     }
   }, [section]);
-  const email = `mailto:${HARBOR_CONTACT}?subject=${encodeURIComponent(section === 'open-source' ? 'Harbor LGPL materials request' : 'Harbor support')}`;
+  const email = `mailto:${HARBOR_CONTACT}?subject=${encodeURIComponent(section === 'open-source' ? 'Harbor open-source licences' : 'Harbor support')}`;
   const captureProps = (key: CaptureKey, capture: Capture) => ({ width: capture.width, height: capture.height,
     src: copy.lang === 'zh-Hans' ? capture.src : capture.srcByLanguage?.[copy.lang] ?? capture.srcEn ?? capture.src,
     alt: copy.screenshotAlt[key],
@@ -65,18 +65,15 @@ export default function HarborPage({ path }: { path: string }) {
             {section === 'overview' && <>
               <div className="action-row">
                 <a className="btn-primary" href={HARBOR_APP_STORE} target="_blank" rel="noreferrer">{copy.appStore}<span aria-hidden="true">↗</span></a>
-                {harborMacRelease
-                  ? <a className="btn-ghost" href={harborMacRelease.href} download={harborMacRelease.filename}>{macCopy.download}</a>
-                  : <a className="btn-ghost" href={sectionHref('support', '#setup')}>{copy.tabs.support}</a>}
+                <a className="btn-ghost" href={HARBOR_MAC_DOWNLOAD}>{macCopy.download}</a>
                 <a className="btn-ghost" href={HARBOR_BETA} target="_blank" rel="noreferrer">{copy.beta}<span aria-hidden="true">↗</span></a>
               </div>
               <p className="harbor-beta-note">{copy.betaNote}</p>
-              {harborMacRelease && <div className="harbor-mac-release">
-                <p><bdi>Harbor {harborMacRelease.version} ({harborMacRelease.build}) · {(harborMacRelease.bytes / 1_000_000).toFixed(1)} MB</bdi></p>
+              <div className="harbor-mac-release">
                 <p>{macCopy.requirements}</p>
                 <p>{macCopy.install}</p>
-                <details><summary>{macCopy.checksum}</summary><code dir="ltr">{harborMacRelease.sha256}</code></details>
-              </div>}
+                <a className="harbor-inline-link" href={HARBOR_MAC_CHECKSUMS}>{macCopy.checksum}</a>
+              </div>
             </>}
           </div>
           {section === 'overview' && <div className={screenshots.hero ? 'harbor-hero-screen' : 'harbor-app-identity'}>
@@ -119,7 +116,7 @@ export default function HarborPage({ path }: { path: string }) {
           <h3>{copy.contactTitle}</h3><p><a href={email}>{HARBOR_CONTACT}</a></p>
         </DocumentLayout>}
 
-        {!legal && <section className="product-support-band"><div><h2>{copy.contactTitle}</h2><p>{section === 'open-source' ? harborOpenSourceCopy(copy.lang).requestNote : copy.contactNote}</p><p><a href={email} dir="ltr">{HARBOR_CONTACT}</a></p></div>{section === 'overview' && <a className="btn-ghost" href={sectionHref('support')}>{copy.tabs.support}<span aria-hidden="true">↗</span></a>}</section>}
+        {!legal && <section className="product-support-band"><div><h2>{copy.contactTitle}</h2><p>{section === 'open-source' ? harborOpenSourceCopy(copy.lang).contact : copy.contactNote}</p><p><a href={email} dir="ltr">{HARBOR_CONTACT}</a></p></div>{section === 'overview' && <a className="btn-ghost" href={sectionHref('support')}>{copy.tabs.support}<span aria-hidden="true">↗</span></a>}</section>}
       </div>
     </main>
     <SiteFooter appName="Harbor" links={sections.map((target) => ({ href: sectionHref(target), label: target === 'overview' ? 'Harbor' : copy.tabs[target] }))} />

@@ -1,6 +1,6 @@
 import { harborDiscoveryCopy } from './harbor.discovery';
 import discoveryLanguages from './harbor.discovery-languages.json';
-import { harborMacCopy, harborMacRelease } from './harbor.mac';
+import { harborMacCopy } from './harbor.mac';
 
 export const HARBOR_BASE = '/apps/harbor/';
 export const HARBOR_DISCOVERY_LANGUAGES = discoveryLanguages;
@@ -73,7 +73,7 @@ const zh: Copy = {
   contactNote: '反馈时请附应用版本、设备与系统版本、复现步骤，以及已遮盖敏感信息的截图。请勿发送 NAS 密码、完整带令牌链接或私人视频。邮件由你主动发送。',
   effective: '生效日期', appleTerms: '查看 Apple TestFlight 条款',
   meta: {
-    'open-source': { title: 'Harbor 开源组件｜VLC 对应源码、许可与重链接材料', description: '下载与 Harbor 指定版本对应的 VLCKit／libVLC 源码、修改、构建材料和许可，查阅替换及重链接步骤。Harbor 自有业务源码保持闭源。' },
+    'open-source': { title: 'Harbor 开源组件｜VLCKit 与 libVLC 许可', description: 'Harbor 使用 VideoLAN 的 VLCKit 和 libVLC 提供兼容播放。这里列出相关开源许可证和版权声明。' },
     overview: { title: 'Harbor 官网｜NAS 视频播放、待播与离线下载', description: 'Harbor 是 iPhone、iPad 和 Mac 上的 WebDAV / HTTP 视频播放器，支持文件夹浏览、待播、续播与批量离线下载。查看 App Store、Mac 安装包、TestFlight 与使用帮助。' },
     privacy: { title: 'Harbor 隐私政策｜本机数据、NAS 连接与下载', description: '查看 Harbor Apple 版及港湾播放器鸿蒙版的隐私政策，了解 NAS 连接、观看记录、下载、使用统计和系统权限如何处理。' },
     terms: { title: 'Harbor 使用条款｜应用与测试版使用说明', description: 'Harbor 的使用范围、用户媒体与服务器责任、测试版说明、功能限制及官方联系渠道。' },
@@ -109,7 +109,7 @@ const zh: Copy = {
       { title: '应用与媒体', body: ['Harbor 用于连接你自行配置的 WebDAV 或 HTTP / HTTPS 视频服务、播放和管理本地副本。除明确标注的原创演示视频外，Harbor 不提供影视目录、内容订阅或第三方视频授权。', '请仅访问、播放、下载你拥有或获得授权的文件，并遵守服务器的使用规则和适用法律。媒体内容的权利归其各自权利人所有。'] },
       { title: '设备、连接与账号', body: ['你负责配置可访问的服务器、维护访问权限，并妥善保管设备和服务器凭据。请使用可信网络；HTTP 不加密传输。Harbor 无法控制服务器运营者、家庭网络或系统权限设置。', '本机待播、观看记录和下载由你管理。删除本地副本不删除服务器文件，移除服务器也不会自动删除完成的下载。重要文件请在原服务器或其他适当位置保留备份。'] },
       { title: '测试版与功能范围', body: ['通过 TestFlight 获取测试版时，测试资格、可用设备、构建有效期及测试数据处理以 Apple TestFlight 显示和条款为准；测试版可能中断、变更或出现错误。App Store 正式版的地区可用性、价格和设备要求以商店显示为准。', '播放能力取决于所安装的构建、系统、设备、编码和文件。采用 VLC 兼容播放的构建支持 MKV 等常见容器；具体格式与编码范围请查看应用内“支持的格式”。兼容播放暂不提供 Teletext 字幕、画中画或 AirPlay；当前不包含 SMB 接入、NAS 转码或跨设备进度同步。应用不保证所有 NAS、媒体文件或网络环境均兼容。', `${zhDownloadBehavior}暂不支持 HLS / DASH 离线保存。`] },
-      { title: '应用使用和权利', body: ['请按适用的 Apple 条款，在你拥有或控制的兼容设备上使用 Harbor。除适用法律、相关开源许可或授权另有允许外，不得擅自分发应用、冒用开发者身份或利用应用侵犯他人的权利。', 'Harbor 的应用软件、品牌及原创演示内容的相关权利由其权利人保留。本条款不限制法律规定不能排除的消费者权利。', '第三方开源组件遵循其各自许可证。版本对应的组件源码、修改、许可及替换或重链接材料见“开源组件”页；本条款不限制这些许可证赋予的权利。'] },
+      { title: '应用使用和权利', body: ['请按适用的 Apple 条款，在你拥有或控制的兼容设备上使用 Harbor。除适用法律、相关开源许可或授权另有允许外，不得擅自分发应用、冒用开发者身份或利用应用侵犯他人的权利。', 'Harbor 的应用软件、品牌及原创演示内容的相关权利由其权利人保留。本条款不限制法律规定不能排除的消费者权利。', '第三方开源组件遵循其各自许可证。相关许可与版权声明见“开源组件”页。本条款不限制这些许可证赋予的权利。'] },
       { title: '反馈、更新与联系', body: [`你可以停止使用应用或退出测试。功能、政策或条款更新会在相应页面说明。有关使用、版权或支持问题，请联系 ${HARBOR_CONTACT}；请勿发送不必要的私人媒体或登录凭据。`] },
     ],
   },
@@ -157,7 +157,7 @@ const en: Copy = {
   contactNote: 'Include your app version, device, system version, steps to reproduce, and a redacted screenshot. Do not send NAS passwords, full token-bearing links or private videos. Email is sent only when you choose to send it.',
   effective: 'Effective date', appleTerms: 'Read Apple’s TestFlight terms',
   meta: {
-    'open-source': { title: 'Harbor open-source libraries | VLC sources, licences and relinking', description: 'Download version-matched VLC sources, patches, licences and Harbor relinking materials. Harbor application source remains proprietary.' },
+    'open-source': { title: 'Harbor open-source libraries | VLCKit and libVLC licences', description: 'Harbor uses VideoLAN’s VLCKit and libVLC for compatibility playback. See the open-source licences and copyright notices for these libraries.' },
     overview: { title: 'Harbor | NAS video playback, queues and offline downloads', description: 'Harbor plays WebDAV and HTTP video on iPhone, iPad and Mac, with queues, resume and batch offline downloads. Find the App Store app, Mac installer and TestFlight beta.' },
     privacy: { title: 'Harbor privacy policy | Device data, servers and downloads', description: 'Read the Harbor privacy policies for Apple platforms and HarmonyOS, including NAS connections, watch history, downloads, usage statistics and system permissions.' },
     terms: { title: 'Harbor terms | App use and beta information', description: 'Harbor’s purpose, your media and server responsibilities, beta availability, feature limits and official contact information.' },
@@ -193,7 +193,7 @@ const en: Copy = {
       { title: 'The app and your media', body: ['Harbor connects to WebDAV or HTTP / HTTPS video services you configure and plays or manages local copies. Apart from its clearly labelled original demo clips, Harbor does not supply a film catalogue, content subscription or rights to third-party videos.', 'Access, play and download only files you own or are authorised to use. Follow your server’s rules and applicable law. Rights to media remain with their respective owners.'] },
       { title: 'Devices, connections and credentials', body: ['You are responsible for configuring a reachable server, maintaining your permissions, and securing your device and server credentials. Use trusted networks; HTTP is unencrypted. Harbor does not control server operators, home networks or system permissions.', 'You manage local queues, history and downloads. Deleting a local copy does not delete a server file; removing a server does not delete completed downloads. Keep important files backed up on the original server or another suitable location.'] },
       { title: 'Beta status and feature limits', body: ['When you obtain a beta through TestFlight, eligibility, compatible devices, build expiry and testing-data processing are governed by TestFlight’s displayed information and Apple’s terms. Beta software can change, stop working or contain errors. Regional availability, pricing and device requirements for the App Store release are shown in the store.', 'Playback depends on the installed build, system, device, codecs and files. Builds with VLC compatibility playback support MKV and other common containers; see Supported Formats in the app for the actual format and codec scope. Compatibility playback currently has no Teletext subtitles, Picture in Picture or AirPlay. SMB access, NAS transcoding and cross-device progress sync are not provided. Compatibility with every NAS, file or network is not guaranteed.', `${enDownloadBehavior} Offline HLS / DASH downloads are unavailable.`] },
-      { title: 'App use and rights', body: ['Use Harbor on compatible devices you own or control, in accordance with applicable Apple terms. Unless permitted by applicable law, relevant open-source licences or authorisation, do not redistribute the app, impersonate its developer or use it to infringe others’ rights.', 'Rights in Harbor’s software, brand and original demo content are reserved by their respective owners. These terms do not limit consumer rights that applicable law does not allow to be excluded.', 'Third-party open-source libraries are governed by their own licences. The Open-source libraries page provides version-matched component sources, changes, licences and replacement or relinking materials. These terms do not restrict rights granted by those licences.'] },
+      { title: 'App use and rights', body: ['Use Harbor on compatible devices you own or control, in accordance with applicable Apple terms. Unless permitted by applicable law, relevant open-source licences or authorisation, do not redistribute the app, impersonate its developer or use it to infringe others’ rights.', 'Rights in Harbor’s software, brand and original demo content are reserved by their respective owners. These terms do not limit consumer rights that applicable law does not allow to be excluded.', 'Third-party open-source libraries are governed by their own licences. The Open-source libraries page lists the applicable licences and copyright notices. These terms do not restrict rights granted by those licences.'] },
       { title: 'Feedback, updates and contact', body: [`You may stop using Harbor or leave the beta. Updates to features, policies or terms will be described on the relevant pages. For use, copyright or support questions, contact ${HARBOR_CONTACT}. Do not send unnecessary private media or login credentials.`] },
     ],
   },
@@ -209,7 +209,6 @@ export function harborCopy(language: string, section: HarborSection = 'overview'
     const { metaOverview, ...overview } = translation;
     result = { ...en, ...overview, meta: { ...en.meta, overview: metaOverview } };
   }
-  if (!harborMacRelease) return result;
   const mac = harborMacCopy(result.lang);
   return {
     ...result,

@@ -15,4 +15,4 @@ export function renderRoute(path: string, lang = 'zh-hans', dictionary?: Diction
 }
 
 export { harborCopy, harborSection, HARBOR_APP_STORE } from './content/apps/harbor';
-export { harborMacRelease } from './content/apps/harbor.mac';
+export { HARBOR_MAC_DOWNLOAD } from './content/apps/harbor.mac';
