@@ -9,7 +9,7 @@ let importer;
 let worker;
 let fit;
 before(async () => {
-  server = await createServer({ optimizeDeps: { noDiscovery: true, entries: [] }, server: { middlewareMode: true, hmr: false, ws: false, watch: null }, appType: 'custom' });
+  server = await createServer({ configFile: false, optimizeDeps: { noDiscovery: true, entries: [] }, server: { middlewareMode: true, hmr: false, ws: false, watch: null }, appType: 'custom' });
   importer = await server.ssrLoadModule('/src/lib/track-import.ts');
   worker = await server.ssrLoadModule('/src/lib/track-import.worker.ts');
   fit = await server.ssrLoadModule('/src/lib/track-fit.ts');
@@ -48,6 +48,15 @@ test('KMZ extracts only KML, orders doc.kml first and keeps paths as inert names
   assert.ok(members.some((member) => member.name === '../outside.KML'));
   await assert.rejects(worker.extractKmzKml(zipSync({ 'image.png': bytes('no tracks') })), (error) => error.code === 'archive-error');
   await assert.rejects(worker.extractKmzKml(bytes('not a zip')), (error) => error.code === 'archive-error');
+});
+
+test('KMZ imports TimeTrails segment times and rejects an incompatible secondary KML', async () => {
+  const timed = kml.replace('<LineString>', '<ExtendedData><Data name="timeTrailsTimestampsMs"><value>1001 2250</value></Data></ExtendedData><LineString>');
+  const archive = extra => new File([zipSync({ 'doc.kml': strToU8(timed), ...extra })], 'track.kmz');
+  const result = await worker.importTrackFile(archive({}));
+  assert.deepEqual(result.tracks[0].segments[0].map(point => point.time), [1001, 2250]);
+  const projected = kml.replace('<Document>', '<Document><ExtendedData><Data name="coordinateSystem"><value>BD09</value></Data></ExtendedData>');
+  await assert.rejects(worker.importTrackFile(archive({ 'nested/other.kml': strToU8(projected) })), error => error.code === 'unsupported-coordinates');
 });
 
 test('XML import streams across multibyte character boundaries and reports byte progress', async () => {

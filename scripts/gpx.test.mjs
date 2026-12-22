@@ -5,7 +5,7 @@ import { createServer } from 'vite';
 let server;
 let gpx;
 before(async () => {
-  server = await createServer({ optimizeDeps: { noDiscovery: true, entries: [] }, server: { middlewareMode: true, hmr: false, ws: false, watch: null }, appType: 'custom' });
+  server = await createServer({ configFile: false, optimizeDeps: { noDiscovery: true, entries: [] }, server: { middlewareMode: true, hmr: false, ws: false, watch: null }, appType: 'custom' });
   gpx = await server.ssrLoadModule('/src/lib/gpx.ts');
 });
 after(async () => { await server?.close(); });

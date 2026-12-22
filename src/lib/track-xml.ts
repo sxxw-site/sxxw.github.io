@@ -1,21 +1,27 @@
 import { SaxesParser, type SaxesTagNS } from 'saxes';
+import { isCoordinateDeclaration, supportsCoordinateDeclaration } from './track-coordinates';
 import { GpxError, type GpxDocument, type GpxPoint, type GpxTrack } from './gpx';
 
 type Format = 'gpx' | 'kml' | 'tcx';
 type PointFields = { lat: number | null; lon: number | null; elevation: number | null; time: number | null; name?: string };
 type Segment = { track: GpxTrack; points: GpxPoint[] };
-type Placemark = { track: GpxTrack; name: string; waypointStart: number };
+type Placemark = {
+  track: GpxTrack; name: string; waypoints: GpxPoint[];
+  geometries: number; coordinateCount: number; skipped?: number[]; times?: number[];
+};
 type GxTrack = { segment: Segment; times: (number | null)[]; points: (GpxPoint | null)[] };
 type Frame = {
   local: string; uri: string; kind?: string; text: string; capture?: boolean;
   track?: GpxTrack; segment?: Segment; point?: PointFields; mark?: Placemark; gx?: GxTrack;
   coordinateKind?: 'line' | 'waypoint'; coordinateToken?: string;
+  dataName?: string;
 };
 
 const GPX_NAMESPACES = new Set(['', 'http://www.topografix.com/GPX/1/0', 'http://www.topografix.com/GPX/1/1']);
 const KML_NAMESPACES = new Set(['', 'http://www.opengis.net/kml/2.2', 'http://earth.google.com/kml/2.0', 'http://earth.google.com/kml/2.1', 'http://earth.google.com/kml/2.2']);
 const TCX_NAMESPACES = new Set(['', 'http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v1', 'http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2']);
 const GX_NAMESPACE = 'http://www.google.com/kml/ext/2.2';
+const TIMETRAILS_TIMES = 'timeTrailsTimestampsMs';
 
 function numeric(value: string | undefined): number | null {
   if (value === undefined || !value.trim()) return null;
@@ -50,6 +56,52 @@ function attribute(tag: SaxesTagNS, name: string): string | undefined {
   return value?.uri === '' ? value.value : undefined;
 }
 
+function checkDeclaration(key: string, value: string) {
+  if (!supportsCoordinateDeclaration(key, value)) throw new GpxError('unsupported-coordinates');
+}
+
+/** A declaration may be an attribute, an element, or a named Data field.
+ * Validate each value separately, including text on either side of a child. */
+function readDeclaration(tag: SaxesTagNS, parent: Frame | undefined, frame: Frame) {
+  const local = tag.local.toLowerCase();
+  const named = local === 'data' || local === 'simpledata';
+  let field = isCoordinateDeclaration(local) ? local : undefined;
+  if (parent?.dataName) {
+    checkDeclaration(parent.dataName, parent.text);
+    parent.text = '';
+    if (local === 'displayname') { frame.kind = 'ignored'; return; }
+    if (local !== 'value' || parent.kind === 'declaration-value') throw new GpxError('unsupported-coordinates');
+    field = parent.dataName;
+  }
+  for (const key in tag.attributes) {
+    const attr = tag.attributes[key];
+    if (attr.uri || attr.local === 'lat' || attr.local === 'lon') continue;
+    checkDeclaration(attr.local, attr.value);
+    if (named && attr.local.toLowerCase() === 'name' && isCoordinateDeclaration(attr.value)) {
+      if (field) throw new GpxError('unsupported-coordinates');
+      field = attr.value;
+    }
+  }
+  if (!field) return;
+  for (const attr of Object.values(tag.attributes)) {
+    const key = attr.local.toLowerCase();
+    if (!attr.uri && (key === 'value' || key === 'code' || (!named && key === 'name'))) checkDeclaration(field, attr.value);
+  }
+  frame.kind = parent?.dataName ? 'declaration-value' : 'declaration';
+  frame.dataName = field;
+  frame.capture = true;
+}
+
+function readKmlTimes(value: string, mark?: Placemark) {
+  if (!mark || mark.times || !value) throw new GpxError('invalid-xml');
+  mark.times = [];
+  for (const match of value.matchAll(/\S+/g)) {
+    const time = Number(match[0]);
+    if (!/^-?\d+$/.test(match[0]) || !Number.isSafeInteger(time) || Math.abs(time) > 8_640_000_000_000_000) throw new GpxError('invalid-xml');
+    mark.times.push(time);
+  }
+}
+
 /**
  * Namespace-aware XML ingestion without a DOM. Retains output point data and a
  * small element stack rather than an XML tree; callers can feed decoded chunks.
@@ -82,9 +134,34 @@ export function createTrackXmlParser(filename: string, expectedFormat?: Format):
     const token = frame.coordinateToken;
     if (!token) return;
     const point = coordinate(token);
-    if (point && frame.coordinateKind === 'waypoint' && frame.mark?.name) point.name = frame.mark.name;
-    addPoint(point, frame.coordinateKind === 'line' ? frame.segment : undefined);
+    const mark = frame.mark!;
+    if (!point) (mark.skipped ??= []).push(mark.coordinateCount);
+    mark.coordinateCount++;
+    if (point && frame.coordinateKind === 'waypoint') mark.waypoints.push(point);
+    else addPoint(point, frame.segment);
     frame.coordinateToken = '';
+  }
+  function finishPlacemark(mark: Placemark) {
+    mark.track.name = mark.name;
+    if (mark.times) {
+      // TimeTrails exports exactly one geometry per segment. The extension
+      // distinguishes singleton track Points from ordinary stay waypoints.
+      if (mark.geometries !== 1 || mark.times.length !== mark.coordinateCount) throw new GpxError('invalid-xml');
+      if (mark.waypoints.length) {
+        if (mark.coordinateCount !== 1) throw new GpxError('invalid-xml');
+        mark.track.segments.push(mark.waypoints);
+      }
+      let index = 0, skipped = 0;
+      for (const segment of mark.track.segments) for (const point of segment) {
+        while (mark.skipped?.[skipped] === index) { index++; skipped++; }
+        point.time = mark.times[index++];
+      }
+    } else {
+      for (const point of mark.waypoints) {
+        if (mark.name) point.name = mark.name;
+        document.waypoints.push(point);
+      }
+    }
   }
 
   parser.on('doctype', () => { throw new GpxError('invalid-xml'); });
@@ -101,13 +178,22 @@ export function createTrackXmlParser(filename: string, expectedFormat?: Format):
     }
     const frame: Frame = { local: tag.local, uri: tag.uri, text: '', track: parent?.track, segment: parent?.segment, point: parent?.point, mark: parent?.mark, gx: parent?.gx };
     const native = tag.uri === namespace;
+    const gx = format === 'kml' && tag.uri === GX_NAMESPACE;
+    // Extension fields can declare a CRS in their own namespace. Only read
+    // named declarations and their values, never unrelated foreign geometry.
+    const foreign = tag.uri && !native && !gx;
+    if (parent?.kind === 'ignored' || (foreign && !parent?.dataName && !isCoordinateDeclaration(tag.local))) frame.kind = 'ignored';
+    else readDeclaration(tag, parent, frame);
+    if (frame.kind) { stack.push(frame); return; }
     if (format === 'gpx' && native) {
-      if ((tag.local === 'trk' || tag.local === 'rte') && parent?.local === 'gpx') {
+      if (!parent) frame.kind = 'gpx-root';
+      else if (tag.local === 'metadata' && parent.kind === 'gpx-root') frame.kind = 'gpx-metadata';
+      else if ((tag.local === 'trk' || tag.local === 'rte') && parent.kind === 'gpx-root') {
         frame.kind = 'gpx-track'; frame.track = newTrack();
         frame.segment = tag.local === 'rte' ? { track: frame.track, points: [] } : undefined;
-      } else if (tag.local === 'trkseg' && parent?.kind === 'gpx-track' && parent.local === 'trk') {
+      } else if (tag.local === 'trkseg' && parent.kind === 'gpx-track' && parent.local === 'trk') {
         frame.kind = 'segment'; frame.segment = { track: frame.track!, points: [] };
-      } else if ((tag.local === 'trkpt' && parent?.kind === 'segment') || (tag.local === 'rtept' && parent?.kind === 'gpx-track' && parent.local === 'rte') || (tag.local === 'wpt' && parent?.local === 'gpx')) {
+      } else if ((tag.local === 'trkpt' && parent.kind === 'segment') || (tag.local === 'rtept' && parent.kind === 'gpx-track' && parent.local === 'rte') || (tag.local === 'wpt' && parent.kind === 'gpx-root')) {
         frame.kind = 'gpx-point';
         frame.point = { lat: numeric(attribute(tag, 'lat')), lon: numeric(attribute(tag, 'lon')), elevation: null, time: null };
         if (tag.local === 'wpt') frame.segment = undefined;
@@ -123,14 +209,37 @@ export function createTrackXmlParser(filename: string, expectedFormat?: Format):
       }
       if (['Name', 'Id', 'LatitudeDegrees', 'LongitudeDegrees', 'AltitudeMeters', 'Time'].includes(tag.local)) frame.capture = true;
     } else if (format === 'kml') {
-      if (native && tag.local === 'Placemark') {
-        frame.kind = 'placemark'; frame.mark = { track: newTrack(), name: '', waypointStart: document.waypoints.length };
+      const geometryParent = parent?.kind === 'placemark' || parent?.kind === 'multi-geometry';
+      if (native && (!parent || (parent.kind === 'kml-container' && (tag.local === 'Document' || tag.local === 'Folder')))) {
+        frame.kind = 'kml-container';
+      } else if (native && tag.local === 'Placemark' && parent?.kind === 'kml-container') {
+        frame.kind = 'placemark'; frame.mark = { track: newTrack(), name: '', waypoints: [], geometries: 0, coordinateCount: 0 };
         frame.track = frame.mark.track;
-      } else if (native && tag.local === 'LineString' && frame.mark) {
+      } else if (native && tag.local === 'ExtendedData' && parent?.kind === 'placemark') {
+        frame.kind = 'extended-data';
+      } else if (native && tag.local === 'SchemaData' && parent?.kind === 'extended-data') {
+        frame.kind = 'schema-data';
+      } else if (native && ((tag.local === 'Data' && parent?.kind === 'extended-data') || (tag.local === 'SimpleData' && parent?.kind === 'schema-data'))) {
+        const name = attribute(tag, 'name')?.trim();
+        if (name === TIMETRAILS_TIMES && frame.mark?.times) throw new GpxError('invalid-xml');
+        if (name === TIMETRAILS_TIMES && frame.mark) {
+          frame.kind = tag.local === 'Data' ? 'kml-data' : 'kml-value';
+          frame.capture = frame.kind === 'kml-value';
+        }
+      } else if (native && tag.local === 'value' && parent?.kind === 'kml-data') {
+        frame.kind = 'kml-value'; frame.capture = true;
+      } else if (native && tag.local === 'MultiGeometry' && geometryParent) {
+        frame.kind = 'multi-geometry';
+      } else if (tag.uri === GX_NAMESPACE && tag.local === 'MultiTrack' && geometryParent) {
+        frame.kind = 'multi-track';
+      } else if (native && tag.local === 'LineString' && frame.mark && geometryParent) {
+        frame.mark.geometries++;
         frame.kind = 'segment'; frame.segment = { track: frame.mark.track, points: [] };
-      } else if (native && tag.local === 'Point' && frame.mark) {
+      } else if (native && tag.local === 'Point' && frame.mark && geometryParent) {
+        frame.mark.geometries++;
         frame.kind = 'kml-point'; frame.segment = undefined;
-      } else if (tag.uri === GX_NAMESPACE && tag.local === 'Track' && frame.mark) {
+      } else if (tag.uri === GX_NAMESPACE && tag.local === 'Track' && frame.mark && (geometryParent || parent?.kind === 'multi-track')) {
+        frame.mark.geometries++;
         frame.kind = 'gx-track'; frame.gx = { segment: { track: frame.mark.track, points: [] }, times: [], points: [] };
       } else if (native && tag.local === 'coordinates' && (parent?.kind === 'segment' || parent?.kind === 'kml-point')) {
         frame.kind = 'coordinates'; frame.coordinateKind = parent.kind === 'segment' ? 'line' : 'waypoint'; frame.coordinateToken = '';
@@ -158,6 +267,8 @@ export function createTrackXmlParser(filename: string, expectedFormat?: Format):
     const parent = stack[stack.length - 1];
     const value = frame.text.trim();
     const native = frame.uri === namespace;
+    if (frame.kind === 'ignored') return;
+    if (frame.dataName) { checkDeclaration(frame.dataName, value); return; }
     if (format === 'gpx' && native) {
       if (parent?.kind === 'gpx-point' && frame.point) {
         if (frame.local === 'ele') frame.point.elevation = numeric(value);
@@ -165,7 +276,7 @@ export function createTrackXmlParser(filename: string, expectedFormat?: Format):
         else if (frame.local === 'name') frame.point.name = value;
       } else if (frame.local === 'name') {
         if (parent?.kind === 'gpx-track') parent.track!.name = value;
-        else if (parent?.local === 'metadata' || parent?.local === 'gpx') documentName = value || documentName;
+        else if (parent?.kind === 'gpx-metadata' || parent?.kind === 'gpx-root') documentName = value || documentName;
       }
       if (frame.kind === 'gpx-point') addPoint(pointFrom(frame.point!), frame.segment);
       else if (frame.kind === 'segment' || frame.kind === 'gpx-track') flush(frame.segment);
@@ -182,10 +293,12 @@ export function createTrackXmlParser(filename: string, expectedFormat?: Format):
     } else if (format === 'kml') {
       if (native && frame.local === 'name') {
         if (parent?.kind === 'placemark') parent.mark!.name = value;
-        else if (parent?.local === 'Document' || parent?.local === 'kml') documentName = value || documentName;
+        else if (parent?.kind === 'kml-container' && parent.local !== 'Folder') documentName = value || documentName;
       } else if (native && frame.local === 'when' && parent?.kind === 'gx-track') parent.gx!.times.push(timestamp(value));
       else if (frame.uri === GX_NAMESPACE && frame.local === 'coord' && parent?.kind === 'gx-track') parent.gx!.points.push(coordinate(value, true));
-      if (frame.kind === 'coordinates') coordinateToken(frame);
+      if (frame.kind === 'kml-value') readKmlTimes(value, frame.mark);
+      else if (frame.kind === 'kml-data' && !frame.mark?.times) throw new GpxError('invalid-xml');
+      else if (frame.kind === 'coordinates') coordinateToken(frame);
       else if (frame.kind === 'segment') flush(frame.segment);
       else if (frame.kind === 'gx-track') {
         frame.gx!.points.forEach((point, index) => {
@@ -193,10 +306,7 @@ export function createTrackXmlParser(filename: string, expectedFormat?: Format):
           addPoint(point, frame.gx!.segment);
         });
         flush(frame.gx!.segment);
-      } else if (frame.kind === 'placemark') {
-        frame.mark!.track.name = frame.mark!.name;
-        for (let i = frame.mark!.waypointStart; i < document.waypoints.length; i++) if (frame.mark!.name) document.waypoints[i].name = frame.mark!.name;
-      }
+      } else if (frame.kind === 'placemark') finishPlacemark(frame.mark!);
     }
   });
 

@@ -6,7 +6,7 @@ let server;
 let xml;
 let gpx;
 before(async () => {
-  server = await createServer({ optimizeDeps: { noDiscovery: true, entries: [] }, server: { middlewareMode: true, hmr: false, ws: false, watch: null }, appType: 'custom' });
+  server = await createServer({ configFile: false, optimizeDeps: { noDiscovery: true, entries: [] }, server: { middlewareMode: true, hmr: false, ws: false, watch: null }, appType: 'custom' });
   xml = await server.ssrLoadModule('/src/lib/track-xml.ts');
   gpx = await server.ssrLoadModule('/src/lib/gpx.ts');
 });
@@ -125,4 +125,139 @@ test('streaming XML has no former 20 MB file cap', () => {
   for (let i = 0; i < 21; i++) parser.write(chunk);
   parser.write('</description></extensions><wpt lat="0" lon="0"/></gpx>');
   assert.equal(parser.finish().waypoints.length, 1);
+});
+
+test('GPX and KML reject conflicting route coordinate attributes without treating extensions as declarations', () => {
+  for (const text of [
+    '<gpx crs="EPSG:3857"><wpt lat="30" lon="120"/></gpx>',
+    '<gpx datum="WGS84"><trk><trkseg coordType="GCJ-02"><trkpt lat="30" lon="120"/></trkseg></trk></gpx>',
+    '<kml><Document coordinateSystem="BD09"><Placemark><Point><coordinates>120,30</coordinates></Point></Placemark></Document></kml>',
+    '<kml><Placemark><LineString><coordinates datum="WGS84" srid="3857">120,30 121,31</coordinates></LineString></Placemark></kml>',
+  ]) assert.throws(() => xml.parseTrackXml(text, 'test.xml'), error => error.code === 'unsupported-coordinates');
+  const text = '<gpx xmlns:custom="urn:custom" crs="EPSG:4326"><extensions><custom:data datum="irrelevant"/></extensions><wpt lat="30" lon="120" custom:crs="label"/></gpx>';
+  assert.equal(xml.parseTrackXml(text, 'test.gpx').waypoints[0].lat, 30);
+});
+
+const extended = (name, value) => '<ExtendedData><Data name="' + name + '"><value>' + value + '</value></Data></ExtendedData>';
+const timetrailsTimes = times => extended('timeTrailsTimestampsMs', times);
+const point = '<Point><coordinates>121.4739,31.2304,8</coordinates></Point>';
+const line = '<LineString><coordinates>121.4737,31.2304 121.4738,31.2304 </coordinates></LineString>';
+
+test('TimeTrails KML retains millisecond track points, singleton segments and independent stays in preview', async () => {
+  const content = '<kml xmlns="http://www.opengis.net/kml/2.2"><Document>' +
+    '<Placemark><name>Stay</name><TimeSpan><begin>2024-01-01T00:00:00Z</begin></TimeSpan><styleUrl>#stay</styleUrl>' + point + '</Placemark>' +
+    '<Placemark><name>A</name><TimeStamp><when>2024-01-01T00:00:00.456Z</when></TimeStamp><styleUrl>#track</styleUrl>' + timetrailsTimes('1704067200456 1704067201456') + line + '</Placemark>' +
+    '<Placemark><name>B</name>' + timetrailsTimes('1704067202456') + point + '</Placemark>' +
+    '<Placemark><name>C</name>' + timetrailsTimes('<![CDATA[1704067203456\n1704067204456]]>') + line + '</Placemark></Document></kml>';
+  const parser = xml.createTrackXmlParser('export.kml');
+  for (let i = 0; i < content.length; i += 3) parser.write(content.slice(i, i + 3));
+  const doc = parser.finish();
+  assert.deepEqual(doc.tracks.map(t => [t.name, t.segments[0].length]), [['A', 2], ['B', 1], ['C', 2]]);
+  assert.deepEqual(doc.waypoints.map(p => p.name), ['Stay']);
+  assert.deepEqual(points(doc).map(p => p.time), [0, 1, 2, 3, 4].map(i => 1704067200456 + i * 1000));
+  const preview = await server.ssrLoadModule('/src/lib/track-preview.ts');
+  const state = await preview.createTrackPreviewState(doc);
+  assert.deepEqual(state.metadata.timeBounds, { start: 1704067200456, end: 1704067204456 });
+  const select = (startTime, endTime, id) => state.select({ trackId: null, startTime, endTime }, id);
+  assert.equal((await select(1704067200000, 1704067800000, 1)).stats.pointCount, 5);
+  assert.equal((await select(1704067202456, 1704067202456, 2)).stats.pointCount, 1);
+});
+
+test('TimeTrails KML indexes skipped coordinates and rejects mismatched or malformed timestamp lists', () => {
+  const wrap = body => '<kml><Placemark>' + body + '</Placemark></kml>';
+  const gaps = line.replace(' 121.4738', ' 121,92 121.4738');
+  const doc = xml.parseTrackXml(wrap(timetrailsTimes('0 123 456') + gaps), 'gaps.kml');
+  assert.equal(doc.skippedPointCount, 1);
+  assert.deepEqual(doc.tracks[0].segments.map(s => s.map(p => p.time)), [[0], [456]]);
+  const reversed = xml.parseTrackXml(wrap(line + timetrailsTimes('1 2')), 'reversed.kml');
+  assert.deepEqual(points(reversed).map(p => p.time), [1, 2]);
+  for (const body of [
+    timetrailsTimes('1') + line, timetrailsTimes('1 2 3') + line, timetrailsTimes('1 2') + point,
+    timetrailsTimes('1 2') + timetrailsTimes('3 4') + line, timetrailsTimes('') + line,
+    timetrailsTimes('1 2') + '<ExtendedData><Data name="timeTrailsTimestampsMs"/></ExtendedData>' + line,
+    timetrailsTimes('1e3 234') + line, timetrailsTimes('1 8640000000000001') + line,
+    timetrailsTimes('1 2 3') + '<MultiGeometry>' + point + line + '</MultiGeometry>',
+  ]) assert.throws(() => xml.parseTrackXml(wrap(body), 'bad.kml'), error => error.code === 'invalid-xml');
+});
+
+test('KML coordinate declarations in ExtendedData and SchemaData cannot override native coordinates', () => {
+  const wrap = body => '<kml xmlns:other="urn:other"><Document>' + body + '</Document></kml>';
+  const mark = '<Placemark>' + point + '</Placemark>';
+  for (const body of [
+    extended('coordinateSystem', 'GCJ-02') + mark,
+    '<Folder>' + extended('datum', 'BD09') + mark + '</Folder>',
+    '<Placemark>' + line + extended('coordType', 'GCJ02') + '</Placemark>',
+    '<Placemark>' + extended('crs', 'EPSG:4326') + extended('crs', 'EPSG:3857') + point + '</Placemark>',
+    '<ExtendedData><SchemaData><SimpleData name="isMarsLocation">1</SimpleData></SchemaData></ExtendedData>' + mark,
+  ]) assert.throws(() => xml.parseTrackXml(wrap(body), 'wrong.kml'), error => error.code === 'unsupported-coordinates');
+  const harmless = '<other:ExtendedData><Data name="datum"><value>irrelevant</value></Data></other:ExtendedData>';
+  const doc = xml.parseTrackXml(wrap(harmless + extended('coordType', 'WGS84') + extended('Datum', '2024-01-01') + extended('label', 'GCJ02') + mark), 'valid.kml');
+  assert.equal(doc.waypoints.length, 1);
+});
+
+test('GPX and KML check declaration attributes, named data and every value independently', () => {
+  for (const wrap of [
+    fields => '<gpx xmlns="http://www.topografix.com/GPX/1/1"><wpt lat="30" lon="120"/><extensions>' + fields + '</extensions></gpx>',
+    fields => '<kml xmlns="http://www.opengis.net/kml/2.2"><Placemark>' + point + '<ExtendedData>' + fields + '</ExtendedData></Placemark></kml>',
+  ]) {
+    for (const field of [
+      '<datum value="GCJ-02"/>',
+      '<data name="coordinateSystem"><value>GCJ02</value></data>',
+      '<Data NAME="datum"><value>43</value><value>26</value></Data>',
+      '<Data name="datum"><value value="BD09">WGS84</value></Data>',
+      '<Data name="datum"><value>WGS84</value><value>BD09</value></Data>',
+      '<Data name="datum" VALUE="GCJ-02"><value>EPSG:4326</value></Data>',
+      '<coordType code="3857">4326</coordType>',
+      '<SimpleData NAME="coordinate.system"><![CDATA[GCJ-02]]></SimpleData>',
+      '<crs>EPSG:3857</crs>',
+      '<Data name="datum">43<value>4326</value>26</Data>',
+    ]) {
+      const text = wrap(field);
+      const parser = xml.createTrackXmlParser('split.xml');
+      assert.throws(() => {
+        for (let i = 0; i < text.length; i += 2) parser.write(text.slice(i, i + 2));
+        parser.finish();
+      }, error => error.code === 'unsupported-coordinates', field);
+    }
+    const valid = '<datum value="WGS-84"/><data NAME="crs"><displayName>Projection</displayName><value code="4326">EPSG:4326</value><value>WGS84</value></data>';
+    assert.equal(xml.parseTrackXml(wrap(valid), 'valid.xml').waypoints.length, 1);
+  }
+});
+
+test('extension lookalikes cannot append GPX points or override track time and elevation', () => {
+  const text = '<g:gpx xmlns:g="http://www.topografix.com/GPX/1/1" xmlns:x="urn:external">' +
+    '<g:trk><g:trkseg><g:trkpt lat="31" lon="121"><g:time>2024-01-01T00:00:00.123Z</g:time><g:ele>8</g:ele>' +
+    '<x:time>2026-01-01T00:00:00Z</x:time><g:extensions><g:time>2026-01-01T00:00:00Z</g:time><g:ele>999</g:ele></g:extensions></g:trkpt></g:trkseg></g:trk>' +
+    '<g:extensions><x:data datum="irrelevant"/><x:gpx><g:wpt lat="1" lon="2"/></x:gpx><g:gpx><g:wpt lat="3" lon="4"/></g:gpx></g:extensions></g:gpx>';
+  const doc = xml.parseTrackXml(text, 'native.gpx');
+  assert.deepEqual(points(doc), [{ lat: 31, lon: 121, elevation: 8, time: 1704067200123 }]);
+  assert.equal(doc.waypoints.length, 0);
+  assert.throws(() => xml.parseTrackXml(text.replace('<x:data datum="irrelevant"/>', '<datum value="GCJ-02"/>'), 'invalid.gpx'),
+    error => error.code === 'unsupported-coordinates');
+});
+
+test('KML foreign metadata, lookalike points and times stay separate from native geometry', () => {
+  const text = '<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:x="urn:external" xmlns:gx="http://www.google.com/kml/ext/2.2">' +
+    '<Placemark><ExtendedData><x:Data name="timeTrailsTimestampsMs"><value>999</value></x:Data>' +
+    '<Data name="timeTrailsTimestampsMs"><x:value>111</x:value><value>123 456</value></Data>' + point + '</ExtendedData>' +
+    '<x:metadata>' + point + '</x:metadata>' + line + '</Placemark>' +
+    '<Placemark><gx:Track><x:when>2026-01-01T00:00:00Z</x:when><when>2024-01-01T00:00:00Z</when>' +
+    '<x:coord>1 2</x:coord><gx:coord>121 31</gx:coord></gx:Track></Placemark></kml>';
+  const doc = xml.parseTrackXml(text, 'native.kml');
+  assert.deepEqual(points(doc).map(p => [p.lon, p.time]), [[121.4737, 123], [121.4738, 456], [121, 1704067200000]]);
+  assert.equal(doc.waypoints.length, 0);
+});
+
+test('explicit namespaced coordinate declarations are checked without importing extension geometry', () => {
+  const gpx = fields => '<gpx xmlns="http://www.topografix.com/GPX/1/1" xmlns:x="urn:custom"><wpt lat="31" lon="121"/><extensions>' + fields + '</extensions></gpx>';
+  const kml = fields => '<kml xmlns:x="urn:custom"><Placemark><ExtendedData>' + fields + '</ExtendedData>' + point + '</Placemark></kml>';
+  const tcx = fields => '<TrainingCenterDatabase xmlns:x="urn:custom"><Courses><Course><Track><Trackpoint><Position><LatitudeDegrees>31</LatitudeDegrees><LongitudeDegrees>121</LongitudeDegrees></Position><Extensions>' + fields + '</Extensions></Trackpoint></Track></Course></Courses></TrainingCenterDatabase>';
+  for (const wrap of [gpx, kml, tcx]) {
+    for (const field of ['<x:coordinateSystem>GCJ-02</x:coordinateSystem>', '<x:coordType code="BD09"/>',
+      '<x:crs><x:value>EPSG:3857</x:value></x:crs>', '<datum><x:value>GCJ02</x:value></datum>']) {
+      assert.throws(() => xml.parseTrackXml(wrap(field), 'mixed.xml'), error => error.code === 'unsupported-coordinates', field);
+    }
+    const doc = xml.parseTrackXml(wrap('<x:crs><x:value>EPSG:4326</x:value></x:crs><x:metadata><wpt lat="2" lon="1"/></x:metadata>'), 'global.xml');
+    assert.equal(doc.waypoints.length + points(doc).length, 1);
+  }
 });

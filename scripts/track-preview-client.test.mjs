@@ -4,7 +4,7 @@ import { createServer } from 'vite';
 
 let server, openTrackPreview;
 before(async () => {
-  server = await createServer({ optimizeDeps: { noDiscovery: true, entries: [] }, server: { middlewareMode: true, hmr: false, ws: false, watch: null }, appType: 'custom' });
+  server = await createServer({ configFile: false, optimizeDeps: { noDiscovery: true, entries: [] }, server: { middlewareMode: true, hmr: false, ws: false, watch: null }, appType: 'custom' });
   ({ openTrackPreview } = await server.ssrLoadModule('/src/lib/track-import.ts'));
 });
 after(async () => { await server?.close(); });

@@ -27,7 +27,7 @@ export type GpxStats = {
   descentMeters: number | null;
 };
 
-type GpxErrorCode = 'invalid-xml' | 'invalid-gpx' | 'no-points' | 'too-large';
+type GpxErrorCode = 'invalid-xml' | 'invalid-gpx' | 'no-points' | 'too-large' | 'unsupported-coordinates';
 export class GpxError extends Error {
   constructor(public readonly code: GpxErrorCode) {
     super(code);

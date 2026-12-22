@@ -1,4 +1,5 @@
 import Papa from 'papaparse';
+import { isCoordinateDeclaration, supportsCoordinateDeclaration } from './track-coordinates';
 import type { Database, SqlJsStatic } from 'sql.js';
 import type { GpxDocument, GpxPoint, GpxTrack } from './gpx';
 
@@ -15,7 +16,8 @@ type Field = { key: string; scale: number };
 type Schema = {
   lat: Field;
   lon: Field;
-  explicitWgs: boolean;
+  mixedWgs: boolean;
+  declarations: string[];
   time: string[];
   elevation?: Field;
   name?: string;
@@ -24,9 +26,8 @@ type Schema = {
   segment?: string;
   sequence?: string;
   hidden?: string;
-  mars?: string;
-  datum?: string;
   kind?: string;
+  nativeTime?: string;
   timeUnit?: 'ms' | 's';
 };
 type Context = { track?: string; name?: string; segment?: string; waypoint?: boolean };
@@ -79,7 +80,7 @@ const LAT_FIELDS: [string, number][] = [
   ['latitude', 1], ['lat', 1], ['gpslatitude', 1],
 ];
 const LON_FIELDS: [string, number][] = [
-  ['wgs84longitude', 1], ['wgs84lon', 1], ['longitudewgs84', 1], ['lonwgs84', 1],
+  ['wgs84longitude', 1], ['wgs84lon', 1], ['wgs84lng', 1], ['longitudewgs84', 1], ['lonwgs84', 1], ['lngwgs84', 1],
   ['lone6', 1e6], ['lnge6', 1e6], ['longitudee6', 1e6], ['lone7', 1e7], ['lnge7', 1e7], ['longitudee7', 1e7],
   ['longitude', 1], ['lon', 1], ['lng', 1], ['long', 1], ['gpslongitude', 1],
 ];
@@ -97,10 +98,26 @@ function schemaFor(keys: string[], table?: string): Schema | null {
   const lat = measuredField(fields, LAT_FIELDS), lon = measuredField(fields, LON_FIELDS);
   if (!lat || !lon) return null;
   const tableName = normalize(table ?? '');
-  const currentTimeTrails = (tableName === 'location' || tableName === '' ) && normalize(lat.key) === 'late6' && normalize(lon.key) === 'lone6' && fields.has('ts');
+  const currentTimeTrails = (!table || /^location$/i.test(table)) && normalize(lat.key) === 'late6' && normalize(lon.key) === 'lone6' && fields.has('ts');
+  const wgsLat = normalize(lat.key).includes('wgs84'), wgsLon = normalize(lon.key).includes('wgs84');
+  const explicitWgs = wgsLat && wgsLon;
+  // Only TraceApp's SQLite schema identifies isMarsLocation as a display preference.
+  // Never infer this from a file name, a generic table, or one cache column alone.
+  const columns = table ? new Set(keys.map(key => key.toLowerCase())) : null;
+  const traceApp = columns !== null && /^(?:tc)?location$/i.test(table ?? '')
+    && lat.key.toLowerCase() === 'latitude' && lon.key.toLowerCase() === 'longitude'
+    && ['timestamp', 'ismarslocation', 'gcj02latitude', 'gcj02longitude'].every(key => columns.has(key));
+  const declarations = keys.filter(key => isCoordinateDeclaration(key)
+    && !(explicitWgs && normalize(key) === 'ismarslocation')
+    && !(traceApp && key.toLowerCase() === 'ismarslocation'));
+  // The native timestamp also orders backfills. Do not sort generic rows or
+  // substitute optional display-time fields for a known database's time key.
+  const nativeTime = currentTimeTrails ? fields.get('ts') : traceApp ? keys.find(key => key.toLowerCase() === 'timestamp') : undefined;
+  const time = TIME_FIELDS.map(key => fields.get(key)).filter((key): key is string => key !== undefined && key !== nativeTime);
   return {
-    lat, lon, explicitWgs: normalize(lat.key).includes('wgs84') && normalize(lon.key).includes('wgs84'),
-    time: TIME_FIELDS.map(key => fields.get(key)).filter((key): key is string => key !== undefined),
+    lat, lon, mixedWgs: wgsLat !== wgsLon, declarations, nativeTime,
+    time: nativeTime ? [nativeTime, ...time] : time,
+    timeUnit: currentTimeTrails ? 'ms' : traceApp || tableName === 'tclocation' ? 's' : undefined,
     elevation: measuredField(fields, [['altcm', 100], ['elevationcm', 100], ['altitudecm', 100], ['elevation', 1], ['altitude', 1], ['ele', 1], ['height', 1], ['alt', 1]]),
     name: pick(fields, ['name', 'label', 'title']),
     track: pick(fields, ['trackid', 'routeid', 'tripid', 'journeyid', 'activityid', 'sessionid']),
@@ -108,28 +125,25 @@ function schemaFor(keys: string[], table?: string): Schema | null {
     segment: pick(fields, ['recordingsegmentid', 'segmentid', 'segment', 'sectionid', 'legid']),
     sequence: pick(fields, ['sequence', 'seq', 'pointindex', 'orderindex', 'sortorder', 'pointorder', 'idx']),
     hidden: pick(fields, ['hidden', 'isdeleted', 'deleted']),
-    mars: pick(fields, ['ismarslocation', 'isgcj02', 'gcj', '__gcj']),
-    datum: pick(fields, ['coordinatesystem', 'coordtype', 'datum', 'crs']),
     kind: pick(fields, ['pointtype', 'type', 'kind']),
-    ...(currentTimeTrails ? { timeUnit: 'ms' as const } : tableName === 'tclocation' ? { timeUnit: 's' as const } : {}),
   };
 }
 function hasUnsupportedCoordinateFields(keys: string[]) {
-  return keys.some(key => /(?:gcj02|bd09)/i.test(normalize(key)));
+  return keys.some(key => !isCoordinateDeclaration(key) && /(?:gcj02|bd09)/i.test(normalize(key)));
 }
-function unsupportedDatum(value: unknown) {
-  const text = typeof value === 'string' ? value.toLowerCase() : '';
-  return /gcj|bd[-_ ]?09|3857|900913/.test(text);
+function validateDeclarations(row: Row, keys = Object.keys(row)) {
+  for (const key of keys) {
+    if (!supportsCoordinateDeclaration(key, row[key])) throw new TrackImportError('unsupported-coordinates');
+  }
 }
 function readPoint(row: Row, schema: Schema): GpxPoint | null {
-  if (!schema.explicitWgs && ((schema.mars && truthy(row[schema.mars])) || (schema.datum && unsupportedDatum(row[schema.datum])))) throw new TrackImportError('unsupported-coordinates');
   const latitude = number(row[schema.lat.key]), longitude = number(row[schema.lon.key]);
   if (latitude === null || longitude === null) return null;
   const lat = latitude / schema.lat.scale, lon = longitude / schema.lon.scale;
   if (Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
   let time: number | null = null;
   for (const key of schema.time) {
-    time = timestamp(row[key], key, normalize(key) === 'ts' ? schema.timeUnit : undefined);
+    time = timestamp(row[key], key, key === schema.nativeTime || normalize(key) === 'ts' ? schema.timeUnit : undefined);
     if (time !== null) break;
   }
   const elevation = schema.elevation ? number(row[schema.elevation.key]) : null;
@@ -151,14 +165,27 @@ class DocumentBuilder {
   }
   append(row: Row, schema: Schema | null, context: Context = {}) {
     if (!schema) {
+      validateDeclarations(row);
       if (hasUnsupportedCoordinateFields(Object.keys(row))) throw new TrackImportError('unsupported-coordinates');
       const trackKey = pick(fieldMap(Object.keys(row)), ['trackid', 'routeid', 'tripid', 'journeyid', 'activityid', 'sessionid']);
       this.gap({ ...context, track: context.track ?? (trackKey ? scalar(row[trackKey]) || 'default' : undefined) }); return;
     }
+    // Reject a partial raw pair only for rows we actually import. A database
+    // can have unrelated coordinate tables that are never selected.
+    if (schema.mixedWgs) throw new TrackImportError('unsupported-coordinates');
+    validateDeclarations(row, schema.declarations);
     this.recognized = true;
     const trackKey = context.track ?? ((schema.track ? scalar(row[schema.track]) : '') || 'default');
     const current = { ...context, track: trackKey };
-    if (schema.hidden && truthy(row[schema.hidden])) { this.gap(current, false); return; }
+    if (schema.hidden) {
+      const value = row[schema.hidden];
+      const nativeHidden = schema.timeUnit === 'ms' && normalize(schema.hidden) === 'hidden';
+      const hidden = nativeHidden ? number(value) : null;
+      // A Watch point replaces this phone fix. It is not a deletion or a recording break.
+      // Day JSON encodes hidden as a Bool and preserves the original state separately.
+      if (hidden === 2 || (nativeHidden && value === true && row.cloudHiddenState === 2)) return;
+      if (truthy(value) || (hidden !== null && hidden !== 0)) { this.gap(current, false); return; }
+    }
     const point = readPoint(row, schema);
     if (!point) { this.gap(current); return; }
     const kind = schema.kind ? scalar(row[schema.kind]).toLowerCase() : '';
@@ -180,21 +207,68 @@ class DocumentBuilder {
   }
 }
 const isRow = (value: unknown): value is Row => value !== null && typeof value === 'object' && !Array.isArray(value);
+const coordinateKeys = ['coordinate', 'coords', 'location'];
+const wrapperKeys = ['locations', 'points', 'records', 'data', 'track'];
+const coordinateContainers = new Set([
+  ...coordinateKeys, ...wrapperKeys, 'tracks', 'segments', 'features', 'properties', 'geometry', 'geometries', 'coordinates',
+]);
+
+/** JSON.parse keeps only the last duplicate key. A repeated container can hide
+ * an entire subtree of declarations. Check keys within each object, not quoted values. */
+function rejectDuplicateDeclarations(text: string) {
+  type Kind = 'crs' | 'crs-properties' | undefined;
+  const scopes: { kind: Kind; fields?: Set<string> }[] = [];
+  let child: Kind;
+  const tokens = /[{}]|("(?:[^"\\]|\\.)*")(\s*:)?/g;
+  let token: RegExpExecArray | null;
+  while ((token = tokens.exec(text))) {
+    if (token[0] === '{') { scopes.push({ kind: child }); child = undefined; continue; }
+    if (token[0] === '}') { scopes.pop(); child = undefined; continue; }
+    if (!token[2]) continue;
+    const key: string = token[1].includes('\\') ? JSON.parse(token[1]) : token[1].slice(1, -1);
+    const scope = scopes[scopes.length - 1];
+    child = normalize(key) === 'crs' ? 'crs' : scope.kind === 'crs' && key === 'properties' ? 'crs-properties' : undefined;
+    const namedCrs = scope.kind === 'crs-properties' && key === 'name';
+    if (!namedCrs && !coordinateContainers.has(key) && !isCoordinateDeclaration(key)) continue;
+    const fields = scope.fields ??= new Set<string>();
+    if (fields.has(key)) throw new TrackImportError('invalid-json');
+    fields.add(key);
+  }
+}
 
 /** JSON arrays and the common points/locations/records/data/track(s) wrappers. */
 export function parseTrackJson(text: string, filename: string): GpxDocument {
   let source: unknown;
   try { source = JSON.parse(text.replace(/^\uFEFF/, '')); } catch { throw new TrackImportError('invalid-json'); }
+  rejectDuplicateDeclarations(text);
   const title = isRow(source) ? scalar(source.name) || fileTitle(filename) : fileTitle(filename);
   const builder = new DocumentBuilder(title);
   let group = 0;
   const schemas = new Map<string, Schema | null>();
   function append(row: Row, context: Context) {
     // A few exports nest the coordinate pair while leaving time on the outer record.
-    for (const key of ['coordinate', 'coords', 'location']) if (isRow(row[key])) { row = { ...row, ...row[key] }; break; }
-    const keys = Object.keys(row), signature = keys.join('\0');
+    const outer = row;
+    let nested: Row | undefined;
+    for (const key of coordinateKeys) {
+      const candidate = outer[key];
+      if (!isRow(candidate)) continue;
+      if (!nested) nested = candidate;
+      else validateDeclarations(candidate, schemaFor(Object.keys(candidate))?.declarations);
+    }
+    if (nested) row = { ...outer, ...nested };
+    const keys = Object.keys(row), signature = JSON.stringify(keys);
     if (!schemas.has(signature)) schemas.set(signature, schemaFor(keys));
-    builder.append(row, schemas.get(signature)!, context);
+    const schema = schemas.get(signature)!;
+    // Apply the resolved pair's display-flag rule to both levels, while
+    // checking the original outer declarations before an inner value wins.
+    if (nested) {
+      validateDeclarations(outer, schema?.declarations);
+      // Never construct a WGS pair by mixing axes from different records.
+      if (schema && Object.hasOwn(nested, schema.lat.key) !== Object.hasOwn(nested, schema.lon.key)) {
+        throw new TrackImportError('unsupported-coordinates');
+      }
+    }
+    builder.append(row, schema, context);
   }
   function visit(value: unknown, context: Context = {}) {
     if (Array.isArray(value)) {
@@ -209,6 +283,12 @@ export function parseTrackJson(text: string, filename: string): GpxDocument {
       visitGeoJson(value, builder, () => `geojson-${++group}`); return;
     }
     if (schemaFor(Object.keys(value)) || hasUnsupportedCoordinateFields(Object.keys(value))) { append(value, context); return; }
+    const wrapper = wrapperKeys.find(key => Array.isArray(value[key]) || isRow(value[key]));
+    // Preserve invalid records as gaps and resolve nested coordinates at the record level.
+    if (!wrapper && !Array.isArray(value.tracks) && !Array.isArray(value.segments)) { append(value, context); return; }
+    // Each level must be WGS-84 or unspecified. Reject a bad ancestor before descending,
+    // even if a descendant overrides its name or explicitly claims WGS-84.
+    validateDeclarations(value);
     if (Array.isArray(value.tracks)) {
       for (const track of value.tracks) {
         const name = isRow(track) ? scalar(track.name) : '';
@@ -222,28 +302,14 @@ export function parseTrackJson(text: string, filename: string): GpxDocument {
       for (let index = 0; index < value.segments.length; index++) visit(value.segments[index], { ...context, track, name, segment: String(index) });
       return;
     }
-    for (const key of ['locations', 'points', 'records', 'data', 'track']) {
-      if (Array.isArray(value[key]) || isRow(value[key])) { visit(value[key], { ...context, name: context.name ?? (scalar(value.name) || undefined) }); return; }
-    }
-    // Preserve invalid records as gaps inside a known stream instead of connecting around them.
-    append(value, context);
+    if (wrapper) visit(value[wrapper], { ...context, name: context.name ?? (scalar(value.name) || undefined) });
   }
   visit(source);
   return builder.finish();
 }
 
-function validateGeoJsonCrs(source: Row) {
-  if (source.crs === undefined || source.crs === null) return;
-  const crs = (isRow(source.crs) && isRow(source.crs.properties) ? scalar(source.crs.properties.name) : scalar(source.crs)).trim();
-  const wgs84 = /^(?:4326|wgs[ -]?84)$/i.test(crs)
-    || /(?:^|:)epsg(?::[0-9.]*)?:4326$/i.test(crs)
-    || /(?:^|\/)epsg\/(?:[^/]+\/)?4326$/i.test(crs)
-    || /(?:^|:)crs:?84$/i.test(crs);
-  if (!wgs84) throw new TrackImportError('unsupported-coordinates');
-}
-
 function visitGeoJson(source: Row, builder: DocumentBuilder, nextId: () => string) {
-  validateGeoJsonCrs(source);
+  validateDeclarations(source);
   if (source.type === 'FeatureCollection') {
     if (!Array.isArray(source.features)) throw new TrackImportError('invalid-json');
     for (const feature of source.features) if (isRow(feature)) visitGeoJson(feature, builder, nextId);
@@ -253,13 +319,14 @@ function visitGeoJson(source: Row, builder: DocumentBuilder, nextId: () => strin
     if (source.geometry === null) return;
     if (!isRow(source.geometry)) throw new TrackImportError('invalid-json');
     const properties = isRow(source.properties) ? source.properties : {};
+    validateDeclarations(properties);
     visitGeometry(source.geometry, properties, builder, nextId());
     return;
   }
   visitGeometry(source, {}, builder, nextId());
 }
 function visitGeometry(geometry: Row, properties: Row, builder: DocumentBuilder, id: string) {
-  validateGeoJsonCrs(geometry);
+  validateDeclarations(geometry);
   const name = scalar(properties.name) || scalar(properties.title);
   if (geometry.type === 'GeometryCollection') {
     if (!Array.isArray(geometry.geometries)) throw new TrackImportError('invalid-json');
@@ -299,18 +366,22 @@ export function parseTrackCsv(text: string, filename: string): GpxDocument {
   Papa.parse<string[]>(text.replace(/^\uFEFF/, ''), {
     skipEmptyLines: 'greedy',
     step(result) {
+      if (invalid) return;
       if (result.errors.some(error => error.type === 'Quotes')) { invalid = true; return; }
       if (!headers) {
         headers = result.data.map(header => header.trim());
-        if (new Set(headers.map(normalize)).size !== headers.length) { invalid = true; return; }
+        if (new Set(headers.map(key => normalize(key) || key)).size !== headers.length) { invalid = true; return; }
         schema = schemaFor(headers);
         if (!schema && hasUnsupportedCoordinateFields(headers)) throw new TrackImportError('unsupported-coordinates');
         return;
       }
       const row: Row = {};
       headers.forEach((key, index) => { Object.defineProperty(row, key, { value: result.data[index], enumerable: true }); });
-      if (result.data.length !== headers.length) builder.gap({ track: schema?.track ? scalar(row[schema.track]) || 'default' : undefined });
-      else builder.append(row, schema);
+      if (result.data.length !== headers.length) {
+        // Column shifts make it impossible to prove which declaration was supplied.
+        if (headers.some(isCoordinateDeclaration)) { invalid = true; return; }
+        builder.gap({ track: schema?.track ? scalar(row[schema.track]) || 'default' : undefined });
+      } else builder.append(row, schema);
     },
   });
   if (invalid) throw new TrackImportError('invalid-csv');
@@ -331,8 +402,8 @@ function sqliteRows(database: Database, query: string, parameters: (string | num
  * Select the strongest nonempty coordinate table deterministically:
  * known location/track names > timestamp column > segment/track identifiers.
  * Ties use the exact table name. Only SELECT statements inspect the uploaded copy.
- * Explicit sequence wins; TimeTrails location uses (ts,id); other tables preserve
- * rowid order (or their declared primary key for WITHOUT ROWID tables).
+ * Explicit sequence wins. Native readings use the device timestamp, with
+ * rowid or declared primary key as a stable tie-breaker and generic fallback.
  */
 export async function parseTrackDatabase(buffer: ArrayBuffer, filename: string, wasmUrl: string): Promise<GpxDocument> {
   let database: Database | undefined;
@@ -369,10 +440,10 @@ export async function parseTrackDatabase(buffer: ArrayBuffer, filename: string, 
     const chosen = candidates[0];
     if (!chosen) throw new TrackImportError(recognizedCoordinateSchema ? 'no-points' : unsupportedCoordinates ? 'unsupported-coordinates' : 'unsupported-schema');
     const { schema, table, columns } = chosen;
-    const selected = [...new Set([schema.lat.key, schema.lon.key, ...schema.time, schema.elevation?.key, schema.name, schema.track, schema.trackName, schema.segment, schema.hidden, schema.mars, schema.datum, schema.kind].filter((key): key is string => key !== undefined))];
+    const selected = [...new Set([schema.lat.key, schema.lon.key, ...schema.time, schema.elevation?.key, schema.name, schema.track, schema.trackName, schema.segment, schema.hidden, ...schema.declarations, schema.kind].filter((key): key is string => key !== undefined))];
     let order: string[];
     if (schema.sequence) order = [schema.track, schema.segment, schema.sequence].filter((key): key is string => key !== undefined).map(quoteIdentifier);
-    else if (normalize(table) === 'location' && schema.timeUnit === 'ms') order = [quoteIdentifier(schema.time[0]), ...(columns.includes('id') ? [quoteIdentifier('id')] : [])];
+    else if (schema.nativeTime) order = [quoteIdentifier(schema.nativeTime), ...(columns.includes('id') ? [quoteIdentifier('id')] : [])];
     else order = [];
     if (!chosen.withoutRowid) {
       const rowid = ['rowid', '_rowid_', 'oid'].find(key => !columns.some(column => column.toLowerCase() === key));
