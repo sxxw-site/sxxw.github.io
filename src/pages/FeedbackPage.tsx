@@ -172,7 +172,7 @@ export default function FeedbackPage() {
         <aside className="utility-feedback-aside">
           <section className="utility-info-block" aria-labelledby="feedback-email-title">
             <h2 className="utility-section-title" id="feedback-email-title">{t.emailLabel}</h2>
-            <a className="utility-email-link" href={`mailto:${app.email}`}>{app.email}</a>
+            <a className="utility-email-link" href={mailto}>{app.email}</a>
             <button type="button" className="fb-copy" onClick={() => copyAnd('email', app.email)} aria-label={`${ui('support.copy')} · ${t.emailLabel}${t.colon}${app.email}`}>{copyMark('email')}</button>
           </section>
           {fromApp && diag && <section className="utility-info-block" aria-labelledby="feedback-diagnostics-title">

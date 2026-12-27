@@ -48,6 +48,17 @@ test('known app normalization and store selection retain the existing fallback',
   }
 });
 
+test('the feedback address opens the same draft as the main email button', async () => {
+  const { renderRoute } = await server.ssrLoadModule('/src/entry-server.tsx');
+  const html = renderRoute('/feedback/');
+  const links = Array.from(html.matchAll(/<a\b[^>]*href="(mailto:[^"]+)"/g), match => match[1].replaceAll('&amp;', '&'));
+  assert.equal(links.length, 2);
+  assert.equal(links[1], links[0]);
+  const draft = new URL(links[0]);
+  assert.ok(draft.searchParams.get('subject'));
+  assert.ok(draft.searchParams.get('body'));
+});
+
 const data = () => ({ files: [{ name: 'recording.mp4' }], title: 'Feedback', text: 'Keep my message and recording' });
 
 test('unsupported selected files report failure rather than choosing email', async () => {
