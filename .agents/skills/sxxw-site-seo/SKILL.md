@@ -7,6 +7,8 @@ description: 维护 sxxw-site 官网路由和 SSR 预渲染，排查 canonical�
 
 避免过度防御性编程。沿用已定义的路由和历史映射，不为假设的旧网址添加通用跳转。
 
+`main` 和 `master` 均保持线性提交历史，不引入合并提交。同步优先快进，分叉时按[提交规则](../../../SKILLS_SPEC.md#检查与交付)仅对本次未推送的提交执行 `rebase`。
+
 - **新增或修改路由**　核对[路由表](../../../src/app/routes.ts)、[页面分派](../../../src/App.tsx)、[多语言元数据](../../../src/app/meta.ts)和[服务端入口](../../../src/entry-server.tsx)。比对浏览器加载前后的标题、摘要、正文语言及真实链接。
 - **索引语言**　针对一个已翻译页面和一个回退入口，对照 [indexingPolicy](../../../scripts/seo-policy.mjs) 与 [hreflangAlternates](../../../scripts/hreflang.mjs)。逐项核对 canonical、robots、互链、站点地图收录、Open Graph 和 JSON-LD。各产品的法律页策略不同，勿把界面字典覆盖率当作正文译文覆盖率。
 - **站点地图日期**　[历史脚本](../../../scripts/seo-history.mjs)从 Git HEAD 读取上次内容指纹。核实正文或结构化数据变化是否解释了日期变化，避免仅因静态资源散列变化刷新所有日期。
