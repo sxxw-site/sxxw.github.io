@@ -8,6 +8,8 @@
 | 新路由、预渲染、索引信号、TimeTrails 旧链接 | [$sxxw-site-seo](.agents/skills/sxxw-site-seo/SKILL.md) | 静态 HTML、站点地图和浏览器目标与实际可用内容一致 |
 | TimeTrails 浏览器轨迹导入、筛选、地图与性能 | [$sxxw-site-track-preview](.agents/skills/sxxw-site-track-preview/SKILL.md) | 轨迹文件留在本地，统计准确，地图响应最新操作 |
 
+避免过度防御性编程。在入口校验网址参数、导入文件等外部输入。内部信任类型和已验证的结果，保留约定的语言回退与旧链接兼容，不逐层重复检查或为假设场景添加兜底。
+
 ## 检查与交付
 
 - 按 [package.json](package.json) 使用 Node.js 20 或以上版本。从仓根运行 `npm run typecheck` 和相关 Node 测试。`npm test` 覆盖全部 `scripts/*.test.mjs`。
